@@ -677,8 +677,9 @@ button { cursor: pointer; }
   color: var(--muted);
   font-size: 14px;
 }
-.site-footer p { margin: 0 0 14px; max-width: 760px; }
-.footer-links { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+.site-footer { text-align: center; }
+.site-footer p { margin: 0 auto 14px; max-width: 680px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; justify-content: center; }
 .footer-links a { color: var(--gold-deep); font-weight: 600; text-decoration: none; padding: 10px 0; }
 .footer-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .footer-link {
@@ -691,8 +692,9 @@ button { cursor: pointer; }
 }
 .footer-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .support {
-  margin: 26px 0;
-  padding: 28px 24px;
+  margin: 26px auto;
+  max-width: 520px;
+  padding: 26px 24px;
   border: 1px solid var(--s-line);
   border-radius: 12px;
   background: var(--card);
