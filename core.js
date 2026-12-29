@@ -14,14 +14,13 @@ export const PITFALL_FIELDS = [
   { key: "newUserOnly", label: "新用户限定" },
 ];
 
+// 首页四个浏览分区。收藏 / 已领取收进「我的」，已归档走历史归档入口，
+// matchesSection 仍支持 claimed / favorite / archived / permanent 旧键。
 export const SECTIONS = [
   { key: "all", label: "全部" },
   { key: "hot", label: "热门" },
   { key: "expiring", label: "临期" },
-  { key: "permanent", label: "永久" },
-  { key: "claimed", label: "已领取" },
-  { key: "favorite", label: "收藏" },
-  { key: "archived", label: "已归档" },
+  { key: "longterm", label: "长期可领" },
 ];
 
 export const SORT_OPTIONS = [
@@ -139,6 +138,11 @@ export function isHot(deal) {
   return deal?.grade === "S" || deal?.grade === "A";
 }
 
+/** 长期可领：领取后权益永久，或官方未公布截止。归档判断另算。 */
+export function isLongTerm(deal) {
+  return deal?.permanent === true || toTime(deal?.deadline) === null;
+}
+
 function markSet(marks, key) {
   const value = marks?.[key];
   if (value instanceof Set) return value;
@@ -160,6 +164,8 @@ export function matchesSection(deal, section, marks = {}, now = Date.now()) {
       return !archived && isHot(deal);
     case "expiring":
       return !archived && isExpiringSoon(deal, now);
+    case "longterm":
+      return !archived && isLongTerm(deal);
     case "permanent":
       return !archived && deal.permanent === true;
     case "claimed":
@@ -173,7 +179,7 @@ export function matchesSection(deal, section, marks = {}, now = Date.now()) {
   }
 }
 
-/** 顶栏统计。total / hot / expiring / permanent 只数未归档项。 */
+/** 分区计数。total / hot / expiring / longterm / permanent 只数未归档项。 */
 export function computeStats(deals, marks = {}, now = Date.now()) {
   const claimed = markSet(marks, "claimed");
   const favorites = markSet(marks, "favorites");
@@ -181,6 +187,7 @@ export function computeStats(deals, marks = {}, now = Date.now()) {
     total: 0,
     hot: 0,
     expiring: 0,
+    longterm: 0,
     permanent: 0,
     claimed: 0,
     favorite: 0,
@@ -196,9 +203,35 @@ export function computeStats(deals, marks = {}, now = Date.now()) {
     stats.total += 1;
     if (isHot(deal)) stats.hot += 1;
     if (isExpiringSoon(deal, now)) stats.expiring += 1;
+    if (isLongTerm(deal)) stats.longterm += 1;
     if (deal.permanent === true) stats.permanent += 1;
   }
   return stats;
+}
+
+/** 数据里最新的一次核验时间（毫秒），无数据返回 null。刊头「最近更新」用。 */
+export function latestVerifiedAt(deals) {
+  let latest = null;
+  for (const deal of deals ?? []) {
+    const time = toTime(deal?.verifiedAt);
+    if (time !== null && (latest === null || time > latest)) latest = time;
+  }
+  return latest;
+}
+
+/** 剩余时间最短的一条未过期福利（临期通栏用），没有返回 null。 */
+export function soonestExpiring(deals, now = Date.now()) {
+  let best = null;
+  let bestTime = null;
+  for (const deal of deals ?? []) {
+    if (!isExpiringSoon(deal, now)) continue;
+    const time = toTime(deal.deadline);
+    if (bestTime === null || time < bestTime) {
+      best = deal;
+      bestTime = time;
+    }
+  }
+  return best;
 }
 
 /** 数据中出现过的分类（去重、按中文排序）。 */
@@ -215,7 +248,14 @@ export function listCategories(deals) {
 function matchesQuery(deal, query) {
   const needle = String(query ?? "").trim().toLowerCase();
   if (needle === "") return true;
-  const haystack = [deal.product, deal.benefit, deal.category]
+  // 产品 / 福利 / 分类，外加官方链接域名（平台名如 qiniu、epicgames 也能搜到）。
+  let host = "";
+  try {
+    host = new URL(deal.claimUrl).hostname;
+  } catch {
+    host = "";
+  }
+  const haystack = [deal.product, deal.benefit, deal.category, host]
     .filter((value) => typeof value === "string")
     .join(" ")
     .toLowerCase();
@@ -263,8 +303,8 @@ function compareVerifiedDesc(a, b) {
 
 /**
  * 排序，返回新数组。
- * grade（默认）：S → C，同级截止越近越靠前（无截止最后），再同按最近核实；
- * deadline：截止越早越靠前，无截止最后；
+ * grade（默认）：等级高 → 低，同级最近核实的靠前，再同按截止越近越靠前（无截止最后）；
+ * deadline：最早截止优先，无截止最后，同截止按等级；
  * verifiedAt：最近核实的靠前。
  */
 export function sortDeals(deals, sortBy = "grade") {
@@ -272,16 +312,24 @@ export function sortDeals(deals, sortBy = "grade") {
   const comparators = {
     deadline: (a, b) => compareDeadline(a, b) || compareGrade(a, b),
     grade: (a, b) =>
-      compareGrade(a, b) || compareDeadline(a, b) || compareVerifiedDesc(a, b),
+      compareGrade(a, b) || compareVerifiedDesc(a, b) || compareDeadline(a, b),
     verifiedAt: (a, b) => compareVerifiedDesc(a, b) || compareGrade(a, b),
   };
   sorted.sort(comparators[sortBy] ?? comparators.grade);
   return sorted;
 }
 
-/** 筛选 + 排序一步完成。 */
+/** 分区默认排序：临期最早截止优先，其余等级高 → 低。 */
+export function defaultSortForSection(section) {
+  return section === "expiring" ? "deadline" : "grade";
+}
+
+/** 筛选 + 排序一步完成。未指定 sortBy 时按分区默认排序。 */
 export function queryDeals(deals, options = {}) {
-  return sortDeals(filterDeals(deals, options), options.sortBy ?? "grade");
+  return sortDeals(
+    filterDeals(deals, options),
+    options.sortBy ?? defaultSortForSection(options.section ?? "all"),
+  );
 }
 
 function claimKey(deal) {
@@ -381,4 +429,38 @@ export function pitfallText(fieldKey, value) {
       : `无${label}`;
   }
   return `${label}未知`;
+}
+
+// 卡片关键条件行：值为 yes 的逐项强提示，unknown 的合并成「未确认」名单。
+const REQUIRED_TEXT = {
+  cardBinding: "需绑卡",
+  realName: "需实名认证",
+  autoRenew: "可能自动续费",
+  region: "有地区限制",
+  newUserOnly: "新用户限定",
+};
+
+/**
+ * 拆五项避坑标注：required 为已确认的门槛文案数组，
+ * unknown 为未确认项的短名数组。两者都为空表示已核无额外门槛。
+ */
+export function keyConditions(deal) {
+  const required = [];
+  const unknown = [];
+  for (const { key, label } of PITFALL_FIELDS) {
+    if (deal?.[key] === "yes") required.push(REQUIRED_TEXT[key]);
+    else if (deal?.[key] !== "no") unknown.push(label);
+  }
+  return { required, unknown };
+}
+
+/**
+ * 条目当前状态：archived 已截止 / expiring 临期（72 小时内）/
+ * no-deadline 截止未公布（含长期可领）/ claimable 可领取。
+ */
+export function dealStatus(deal, now = Date.now()) {
+  if (isArchived(deal, now)) return "archived";
+  if (isExpiringSoon(deal, now)) return "expiring";
+  if (toTime(deal?.deadline) === null) return "no-deadline";
+  return "claimable";
 }
