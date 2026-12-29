@@ -177,9 +177,9 @@ button { cursor: pointer; }
 }
 .header-inner {
   position: relative;
-  min-height: 288px;
-  padding-top: 22px;
-  padding-bottom: 30px;
+  min-height: 0;
+  padding-top: 16px;
+  padding-bottom: 22px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -232,29 +232,29 @@ button { cursor: pointer; }
 }
 .seal {
   position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
+  right: -14px;
+  top: -14px;
   display: grid;
   place-items: center;
-  width: 104px; height: 104px;
+  width: 46px; height: 46px;
+  background: var(--header);
   border: 1.5px solid rgba(216, 181, 117, 0.75);
   border-radius: 50%;
   font-family: var(--serif);
-  font-size: 52px;
+  font-size: 23px;
   color: var(--header-gold);
   pointer-events: none;
 }
 .seal::after {
   content: "";
   position: absolute;
-  inset: 6px;
+  inset: 3px;
   border: 1px solid rgba(216, 181, 117, 0.35);
   border-radius: 50%;
 }
 .tagline {
   margin: 16px 0 0;
-  padding-right: 150px;
+  padding-right: 24px;
   font-size: 17px;
   color: var(--header-title);
 }
@@ -940,6 +940,43 @@ dialog.panel[open] { display: flex; flex-direction: column; }
   color: var(--ink);
 }
 
+
+/* 刊头关注卡 */
+.header-main { display: flex; align-items: center; gap: 40px; }
+.header-left { flex: 1; min-width: 0; }
+.follow-card {
+  position: relative;
+  flex: none;
+  width: 268px;
+  padding: 14px 18px 12px;
+  border: 1px solid rgba(216, 181, 117, 0.45);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(216,181,117,0.14), rgba(255,255,255,0.04) 55%, rgba(0,0,0,0.18));
+  box-shadow: 0 18px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(251,245,232,0.12);
+  backdrop-filter: blur(6px);
+  text-align: center;
+}
+.follow-title {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--header-gold);
+}
+.follow-qrs { display: flex; justify-content: center; gap: 18px; }
+.follow-qrs figure { margin: 0; }
+.qr-frame {
+  display: block;
+  padding: 6px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.35);
+}
+.qr-frame img { display: block; width: 96px; height: 96px; border-radius: 4px; }
+.follow-qrs figcaption { margin-top: 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--header-title); }
+.follow-note { margin: 10px 0 0; font-size: 12.5px; letter-spacing: 0.06em; color: var(--header-muted); }
+
 /* ============ 响应式 ============ */
 @media (max-width: 1023px) {
   .cards { grid-template-columns: repeat(2, 1fr); }
@@ -951,8 +988,16 @@ dialog.panel[open] { display: flex; flex-direction: column; }
   .masthead { margin-top: 0; }
   .masthead h1 { font-size: 39px; line-height: 1.12; }
   .masthead-en { display: none; }
-  .seal { width: 58px; height: 58px; font-size: 29px; right: 0; }
-  .tagline { margin-top: 10px; padding-right: 68px; font-size: 14.5px; }
+  .header-main { flex-direction: column; align-items: stretch; gap: 14px; }
+  .follow-card { width: auto; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "title qrs" "note qrs"; column-gap: 12px; align-items: center; text-align: left; }
+  .follow-title { grid-area: title; margin: 0; font-size: 14.5px; line-height: 1.5; }
+  .follow-note { grid-area: note; margin: 2px 0 0; font-size: 11.5px; white-space: nowrap; line-height: 1.5; }
+  .follow-qrs { grid-area: qrs; gap: 12px; }
+  .qr-frame { padding: 4px; border-radius: 8px; }
+  .qr-frame img { width: 64px; height: 64px; }
+  .follow-qrs figcaption { margin-top: 4px; font-size: 11.5px; text-align: center; }
+  .seal { width: 40px; height: 40px; font-size: 20px; right: -10px; top: -10px; }
+  .tagline { margin-top: 10px; padding-right: 0; font-size: 14.5px; }
   .updated { margin-top: 4px; font-size: 13px; }
   .header-link { padding: 10px 8px; font-size: 13.5px; }
 
@@ -1028,8 +1073,3 @@ dialog.panel[open] { display: flex; flex-direction: column; }
   .card:hover { transform: none; }
 }
 
-.follow { margin: 6px auto 26px; max-width: 520px; padding: 26px 24px; border: 1px solid var(--s-line); border-radius: 12px; background: var(--card); text-align: center; }
-.follow-qrs { display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; }
-.follow-qrs figure { margin: 0; }
-.follow-qrs img { display: block; border-radius: 8px; }
-.follow-qrs figcaption { margin-top: 8px; font-size: 13.5px; font-weight: 600; color: var(--gold-deep); }
