@@ -262,7 +262,7 @@ function validDeals(list) {
 }
 
 async function fetchDealsFile(name) {
-  const response = await fetch(name);
+  const response = await fetch(name, { cache: "no-cache" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const deals = validDeals(await response.json());
   if (deals.length === 0) throw new Error(`${name} 为空`);
@@ -274,7 +274,10 @@ async function loadDeals() {
   const stored = storageGet(STORAGE_KEYS.deals);
   if (stored) {
     try {
-      storedDeals = validDeals(JSON.parse(stored));
+      // 示例条目不算本地数据，避免旧示例盖住仓库真实数据。
+      storedDeals = validDeals(JSON.parse(stored)).filter(
+        (deal) => !String(deal.id).startsWith("sample-"),
+      );
     } catch {
       // 本地数据损坏时忽略，继续走仓库数据。
     }
