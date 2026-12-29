@@ -1,5 +1,5 @@
 // app.js — 羊毛情报局的 DOM 渲染与交互层，纯逻辑在 core.js。
-// 无外部请求（仅同目录 deals.sample.json）、无追踪、无第三方 CDN。
+// 无外部请求（仅同目录 deals.json / deals.sample.json）、无追踪、无第三方 CDN。
 
 import {
   PITFALL_FIELDS,
@@ -261,25 +261,36 @@ function validDeals(list) {
   return list.filter((deal) => validateDeal(deal).valid);
 }
 
+async function fetchDealsFile(name) {
+  const response = await fetch(name);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const deals = validDeals(await response.json());
+  if (deals.length === 0) throw new Error(`${name} 为空`);
+  return deals;
+}
+
 async function loadDeals() {
+  let storedDeals = [];
   const stored = storageGet(STORAGE_KEYS.deals);
   if (stored) {
     try {
-      const deals = validDeals(JSON.parse(stored));
-      if (deals.length > 0) return deals;
+      storedDeals = validDeals(JSON.parse(stored));
     } catch {
-      // 本地数据损坏时继续走示例数据。
+      // 本地数据损坏时忽略，继续走仓库数据。
     }
   }
-  try {
-    const response = await fetch("deals.sample.json");
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const deals = validDeals(await response.json());
-    if (deals.length > 0) return deals;
-    throw new Error("示例数据为空");
-  } catch {
-    return validDeals(DEFAULT_DEALS);
+  // 优先仓库维护的 deals.json（每日更新），本地导入/新增的条目合并保留。
+  for (const name of ["deals.json", "deals.sample.json"]) {
+    try {
+      const remote = await fetchDealsFile(name);
+      return storedDeals.length > 0
+        ? mergeDeals(remote, storedDeals).deals
+        : remote;
+    } catch {
+      // 继续尝试下一个数据源。
+    }
   }
+  return storedDeals.length > 0 ? storedDeals : validDeals(DEFAULT_DEALS);
 }
 
 function escapeHtml(value) {
