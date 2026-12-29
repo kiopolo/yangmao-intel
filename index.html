@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="羊毛情报局：把免费福利按 S/A/B/C 分级、标注绑卡/实名/自动续费等避坑项，临期提醒、过期归档。纯静态、无追踪、数据只存本地浏览器。">
+  <meta name="description" content="羊毛情报局：核过官方页的免费福利，领取条件提前告诉你。S/A/B/C 分级，绑卡、实名、自动续费逐项标注，临期提醒、过期归档。纯静态、无追踪、数据只存本地浏览器。">
   <title>羊毛情报局 · Yangmao Intel</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- 开屏：深炭底五字淡入上浮 + 金环印章，约 1.3 秒自动揭开；点击/按键跳过。
+  <!-- 开屏：深炭底五字淡入 + 金线，约 0.9 秒揭开；点击/按键跳过。
        纯 CSS 动画兜底移除，motion.js 再加一层保险，绝不挡死页面。 -->
   <div class="splash" id="splash" aria-hidden="true">
     <div class="splash-inner">
@@ -19,184 +19,82 @@
   </div>
 
   <header class="site-header">
-    <div class="wrap">
-      <div class="masthead-kicker">
-        <span class="edition">免费福利 · 精选情报</span>
-        <span>每日三轮 · 核官方页 · S/A/B/C 分级</span>
-        <span>不代领 · 不绑卡 · 不填个人信息</span>
+    <div class="wrap header-inner">
+      <div class="header-top">
+        <p class="header-kicker">免费福利 · 精选情报</p>
+        <nav class="header-nav" aria-label="站点">
+          <button type="button" class="header-link" id="open-guide">核验说明</button>
+          <button type="button" class="header-link" id="open-mine">我的</button>
+          <button type="button" class="header-link" id="open-data">数据管理</button>
+        </nav>
       </div>
       <div class="masthead">
-        <span class="masthead-watermark" aria-hidden="true">羊</span>
         <h1><span class="gold-char">羊</span>毛情报局</h1>
         <p class="masthead-en">Yangmao Intel</p>
-        <span class="seal-rotor" aria-hidden="true"><span class="seal-rotor-char">羊</span></span>
+        <span class="seal" aria-hidden="true">羊</span>
       </div>
-      <p class="tagline">
-        免费福利先<strong>核官方页</strong>、再按 S/A/B/C 分级，绑卡、实名、自动续费、地区限制、新用户限定逐项标注，临期提醒、过期归档。只提供信息与官方链接，领不领、怎么领，你说了算。
-      </p>
-      <dl class="stats" id="stats" aria-label="福利统计"></dl>
-    </div>
-
-    <!-- 快讯跑马灯：Hero 底部金字细条，标题由 motion.js 从卡片数据生成，hover 暂停 -->
-    <div class="ticker" aria-label="热门与临期快讯">
-      <span class="ticker-label">快讯</span>
-      <div class="ticker-viewport">
-        <div class="ticker-track" id="ticker-track"></div>
-      </div>
+      <p class="tagline">核过官方页的免费福利，领取条件提前告诉你。</p>
+      <p class="updated" id="updated">最近更新 — · 北京时间</p>
     </div>
   </header>
 
   <main class="wrap">
-    <nav class="tabs" id="tabs" aria-label="分区"></nav>
+    <!-- 即将截止通栏：剩余时间最短的一条，无临期时整栏隐藏 -->
+    <section class="deadline-bar" id="deadline-bar" aria-label="即将截止" hidden></section>
 
-    <section class="toolbar" aria-label="搜索与筛选">
-      <div class="field grow">
-        <label for="search">搜索</label>
-        <input id="search" type="search" placeholder="产品 / 福利 / 分类" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="grade-filter">等级</label>
-        <select id="grade-filter">
-          <option value="all">全部等级</option>
-          <option value="S">S 级</option>
-          <option value="A">A 级</option>
-          <option value="B">B 级</option>
-          <option value="C">C 级</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="category-filter">分类</label>
-        <select id="category-filter">
-          <option value="all">全部分类</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="sort-by">排序</label>
-        <select id="sort-by">
-          <option value="grade" selected>等级（高→低）</option>
-          <option value="deadline">截止时间</option>
-          <option value="verifiedAt">最近核实</option>
-        </select>
-      </div>
-    </section>
+    <div class="browse-tools">
+      <nav class="tabs" id="tabs" aria-label="分区"></nav>
 
-    <section class="actions" aria-label="数据操作">
-      <button type="button" id="toggle-form" aria-expanded="false" aria-controls="add-form-section">
-        新增福利
-      </button>
-      <label class="button-like" for="import-file">导入 JSON</label>
-      <input id="import-file" type="file" accept="application/json,.json" class="visually-hidden">
-      <button type="button" id="export-button">导出 JSON</button>
-      <button type="button" id="reset-button" class="ghost">恢复示例数据</button>
-    </section>
+      <section class="toolbar" aria-label="搜索与筛选">
+        <div class="field grow">
+          <label class="visually-hidden" for="search">搜索福利</label>
+          <input id="search" type="search" placeholder="搜产品、平台或福利" autocomplete="off">
+        </div>
+        <button type="button" class="filter-open" id="open-filter">筛选</button>
+        <div class="field filter-field">
+          <label class="visually-hidden" for="category-filter">分类</label>
+          <select id="category-filter">
+            <option value="all">全部分类</option>
+          </select>
+        </div>
+        <div class="field filter-field">
+          <label class="visually-hidden" for="grade-filter">等级</label>
+          <select id="grade-filter">
+            <option value="all">全部等级</option>
+            <option value="S">S 级</option>
+            <option value="A">A 级</option>
+            <option value="B">B 级</option>
+            <option value="C">C 级</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="mine-tabs" id="mine-tabs" hidden>
+        <button type="button" data-mine="favorite">收藏 <span class="tab-count" id="mine-favorite-count">0</span></button>
+        <button type="button" data-mine="claimed">已领取 <span class="tab-count" id="mine-claimed-count">0</span></button>
+      </div>
+
+      <div class="chips" id="chips" hidden></div>
+
+      <div class="result-row">
+        <h2 id="list-title">全部福利</h2>
+        <p class="result-count" id="result-count" role="status" aria-live="polite"></p>
+        <div class="field sort-field">
+          <label for="sort-by">排序</label>
+          <select id="sort-by">
+            <option value="grade" selected>等级（高→低）</option>
+            <option value="deadline">最早截止优先</option>
+            <option value="verifiedAt">最近核实</option>
+          </select>
+        </div>
+      </div>
+    </div>
 
     <p class="status" id="status" role="status" aria-live="polite"></p>
 
-    <section id="add-form-section" class="add-form" hidden aria-labelledby="add-form-title">
-      <h2 id="add-form-title">新增福利（只存本地浏览器）</h2>
-      <form id="add-form" novalidate>
-        <div class="form-grid">
-          <div class="field">
-            <label for="f-product">产品 *</label>
-            <input id="f-product" name="product" required>
-          </div>
-          <div class="field">
-            <label for="f-benefit">福利 *</label>
-            <input id="f-benefit" name="benefit" required>
-          </div>
-          <div class="field">
-            <label for="f-category">分类 *</label>
-            <input id="f-category" name="category" required placeholder="如：云服务">
-          </div>
-          <div class="field">
-            <label for="f-grade">等级 *</label>
-            <select id="f-grade" name="grade" required>
-              <option value="S">S</option>
-              <option value="A" selected>A</option>
-              <option value="B">B</option>
-              <option value="C">C</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-claim-url">官方领取链接 *</label>
-            <input id="f-claim-url" name="claimUrl" type="url" required placeholder="https://">
-          </div>
-          <div class="field">
-            <label for="f-source-url">来源链接 *</label>
-            <input id="f-source-url" name="sourceUrl" type="url" required placeholder="https://">
-          </div>
-          <div class="field">
-            <label for="f-deadline">截止时间（可空）</label>
-            <input id="f-deadline" name="deadline" type="datetime-local">
-          </div>
-          <div class="field checkbox-field">
-            <label for="f-permanent">
-              <input id="f-permanent" name="permanent" type="checkbox">
-              领取后权益永久
-            </label>
-          </div>
-          <div class="field">
-            <label for="f-card-binding">绑卡</label>
-            <select id="f-card-binding" name="cardBinding">
-              <option value="unknown" selected>未知</option>
-              <option value="yes">需要</option>
-              <option value="no">不需要</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-real-name">实名</label>
-            <select id="f-real-name" name="realName">
-              <option value="unknown" selected>未知</option>
-              <option value="yes">需要</option>
-              <option value="no">不需要</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-auto-renew">自动续费</label>
-            <select id="f-auto-renew" name="autoRenew">
-              <option value="unknown" selected>未知</option>
-              <option value="yes">有</option>
-              <option value="no">无</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-region">地区限制</label>
-            <select id="f-region" name="region">
-              <option value="unknown" selected>未知</option>
-              <option value="yes">有</option>
-              <option value="no">无</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-new-user-only">新用户限定</label>
-            <select id="f-new-user-only" name="newUserOnly">
-              <option value="unknown" selected>未知</option>
-              <option value="yes">是</option>
-              <option value="no">否</option>
-            </select>
-          </div>
-          <div class="field wide">
-            <label for="f-conditions">领取条件 *</label>
-            <textarea id="f-conditions" name="conditions" rows="2" required></textarea>
-          </div>
-          <div class="field wide">
-            <label for="f-risk-note">风险提示 *</label>
-            <textarea id="f-risk-note" name="riskNote" rows="2" required></textarea>
-          </div>
-        </div>
-        <p class="form-error" id="form-error" role="alert"></p>
-        <div class="form-actions">
-          <button type="submit">保存到本地</button>
-          <button type="button" id="cancel-form" class="ghost">取消</button>
-        </div>
-      </form>
-    </section>
-
     <section aria-labelledby="list-title">
-      <h2 id="list-title" class="visually-hidden">福利列表</h2>
-      <p class="result-count" id="result-count"></p>
       <div class="cards" id="cards"></div>
-      <p class="empty" id="empty" hidden>这个分区暂时没有符合条件的福利。</p>
+      <div class="empty" id="empty" hidden></div>
     </section>
   </main>
 
@@ -206,6 +104,11 @@
         数据每日三轮搜刮、逐条核官方页后更新；福利条件与截止时间以官方页最新规则为准，领取前请再核对一遍。
         本页无追踪，已领取 / 收藏 / 新增标记只保存在你的浏览器本地，不上传任何服务器。
       </p>
+      <p class="footer-links">
+        <a href="https://github.com/kiopolo/yangmao-intel" target="_blank" rel="noopener noreferrer">开源仓库</a>
+        <button type="button" class="footer-link" id="open-archive">历史归档</button>
+        <button type="button" class="footer-link" id="open-guide-footer">核验说明</button>
+      </p>
       <div class="support">
         <p class="support-title">觉得有用？请情报局喝杯咖啡</p>
         <p class="support-note">打赏纯属自愿，不解锁任何内容，也不影响福利分级与排序。</p>
@@ -214,6 +117,185 @@
       <p class="colophon">MIT LICENSE · 个人维护的开源项目 · 羊毛情报局 YANGMAO INTEL</p>
     </div>
   </footer>
+
+  <!-- 详情面板：桌面右侧侧栏，手机全屏 -->
+  <dialog class="panel detail-panel" id="detail-panel" aria-labelledby="detail-title">
+    <div class="panel-head">
+      <button type="button" class="panel-close" data-close aria-label="关闭详情">← 返回</button>
+      <span class="panel-head-note">条件与核实记录</span>
+    </div>
+    <div class="panel-body" id="detail-body"></div>
+  </dialog>
+
+  <!-- 核验说明 -->
+  <dialog class="panel sheet-panel" id="guide-panel" aria-labelledby="guide-title">
+    <div class="panel-head">
+      <h2 id="guide-title">核验说明</h2>
+      <button type="button" class="panel-close" data-close aria-label="关闭核验说明">关闭</button>
+    </div>
+    <div class="panel-body prose">
+      <h3>怎么核验</h3>
+      <p>每条福利都打开官方活动页核对后才收录，领取按钮只链官方页；论坛、社媒帖子只作线索，放在详情的「线索来源」里。最近核验时间写在每张卡上，规则以官方页最新版本为准。</p>
+      <h3>S / A / B / C 分级</h3>
+      <p>按价值、门槛和可用范围评编辑推荐程度：S 是高价值会员、永久授权、大额算力或免费服务器；A 是高价值限免、付费软件或长期免费资源；B 是普通试用、小额积分或游戏礼包；C 是价值低或门槛高。分级与核验状态分开，等级高不等于条件已全部确认。</p>
+      <h3>领取条件与「未确认」</h3>
+      <p>绑卡、实名、自动续费、地区限制、新用户限定逐项标注。官方页没写清的标「未确认」，不会默认当作不需要；卡片上会直接写出来，领取前请在官方页再核对。</p>
+      <h3>临期与长期可领</h3>
+      <p>「临期」指未来 72 小时内截止，按最早截止排序，时间均为北京时间。「长期可领」指领取后权益永久，或官方未公布截止日期；后者在卡片上写「截止未公布」，与「长期可领」分开，不混用。截止已过的条目移入历史归档。</p>
+      <h3>你的数据</h3>
+      <p>收藏、已领取、本地新增与导入只保存在你的浏览器里，不上传服务器。情报局不代领、不绑卡、不填个人信息，领不领、怎么领，你说了算。</p>
+    </div>
+  </dialog>
+
+  <!-- 数据管理：新增 / 导入 / 导出 / 恢复 / 历史归档 -->
+  <dialog class="panel sheet-panel" id="data-panel" aria-labelledby="data-title">
+    <div class="panel-head">
+      <h2 id="data-title">数据管理</h2>
+      <button type="button" class="panel-close" data-close aria-label="关闭数据管理">关闭</button>
+    </div>
+    <div class="panel-body">
+      <p class="panel-note">以下操作只影响你浏览器本地的数据，不会改动情报局发布的福利清单。</p>
+      <div class="data-actions">
+        <button type="button" id="toggle-form" aria-expanded="false" aria-controls="add-form-section">新增福利</button>
+        <label class="button-like" for="import-file">导入 JSON</label>
+        <input id="import-file" type="file" accept="application/json,.json" class="visually-hidden">
+        <button type="button" id="export-button">导出 JSON</button>
+        <button type="button" id="reset-button" class="ghost">恢复示例数据</button>
+        <button type="button" id="open-archive-data" class="ghost">历史归档</button>
+      </div>
+      <p class="panel-note">导入按官方领取链接去重，核实时间更新的条目会覆盖旧条目；导入失败不会清除已有记录。恢复示例数据会清除本地新增 / 导入的福利和已领取 / 收藏标记。</p>
+
+      <section id="add-form-section" class="add-form" hidden aria-labelledby="add-form-title">
+        <h3 id="add-form-title">新增福利（只存本地浏览器）</h3>
+        <form id="add-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-product">产品 *</label>
+              <input id="f-product" name="product" required>
+            </div>
+            <div class="field">
+              <label for="f-benefit">福利 *</label>
+              <input id="f-benefit" name="benefit" required>
+            </div>
+            <div class="field">
+              <label for="f-category">分类 *</label>
+              <input id="f-category" name="category" required placeholder="如：云服务">
+            </div>
+            <div class="field">
+              <label for="f-grade">等级 *</label>
+              <select id="f-grade" name="grade" required>
+                <option value="S">S</option>
+                <option value="A" selected>A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-claim-url">官方领取链接 *</label>
+              <input id="f-claim-url" name="claimUrl" type="url" required placeholder="https://">
+            </div>
+            <div class="field">
+              <label for="f-source-url">来源链接 *</label>
+              <input id="f-source-url" name="sourceUrl" type="url" required placeholder="https://">
+            </div>
+            <div class="field">
+              <label for="f-deadline">截止时间（可空）</label>
+              <input id="f-deadline" name="deadline" type="datetime-local">
+            </div>
+            <div class="field checkbox-field">
+              <label for="f-permanent">
+                <input id="f-permanent" name="permanent" type="checkbox">
+                领取后权益永久
+              </label>
+            </div>
+            <div class="field">
+              <label for="f-card-binding">绑卡</label>
+              <select id="f-card-binding" name="cardBinding">
+                <option value="unknown" selected>未确认</option>
+                <option value="yes">需要</option>
+                <option value="no">不需要</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-real-name">实名</label>
+              <select id="f-real-name" name="realName">
+                <option value="unknown" selected>未确认</option>
+                <option value="yes">需要</option>
+                <option value="no">不需要</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-auto-renew">自动续费</label>
+              <select id="f-auto-renew" name="autoRenew">
+                <option value="unknown" selected>未确认</option>
+                <option value="yes">有</option>
+                <option value="no">无</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-region">地区限制</label>
+              <select id="f-region" name="region">
+                <option value="unknown" selected>未确认</option>
+                <option value="yes">有</option>
+                <option value="no">无</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-new-user-only">新用户限定</label>
+              <select id="f-new-user-only" name="newUserOnly">
+                <option value="unknown" selected>未确认</option>
+                <option value="yes">是</option>
+                <option value="no">否</option>
+              </select>
+            </div>
+            <div class="field wide">
+              <label for="f-conditions">领取条件 *</label>
+              <textarea id="f-conditions" name="conditions" rows="2" required></textarea>
+            </div>
+            <div class="field wide">
+              <label for="f-risk-note">风险提示 *</label>
+              <textarea id="f-risk-note" name="riskNote" rows="2" required></textarea>
+            </div>
+          </div>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <div class="form-actions">
+            <button type="submit">保存到本地</button>
+            <button type="button" id="cancel-form" class="ghost">取消</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- 手机筛选底部面板 -->
+  <dialog class="panel filter-panel" id="filter-panel" aria-labelledby="filter-title">
+    <div class="panel-head">
+      <h2 id="filter-title">筛选福利</h2>
+      <button type="button" class="panel-close" data-close aria-label="关闭筛选">关闭</button>
+    </div>
+    <div class="panel-body">
+      <div class="field">
+        <label for="sheet-category">分类</label>
+        <select id="sheet-category">
+          <option value="all">全部分类</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sheet-grade">等级</label>
+        <select id="sheet-grade">
+          <option value="all">全部等级</option>
+          <option value="S">S 级</option>
+          <option value="A">A 级</option>
+          <option value="B">B 级</option>
+          <option value="C">C 级</option>
+        </select>
+      </div>
+    </div>
+    <div class="panel-foot">
+      <button type="button" class="ghost" id="filter-reset">重置</button>
+      <button type="button" class="primary" id="filter-apply">查看 0 条</button>
+    </div>
+  </dialog>
 
   <script type="module" src="app.js"></script>
   <script src="motion.js" defer></script>
