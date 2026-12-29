@@ -8,6 +8,16 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- 开屏：活字落版 + 朱红印章，约 1.4 秒自动揭开；点击/按键跳过。
+       纯 CSS 动画兜底移除，motion.js 再加一层保险，绝不挡死页面。 -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <p class="splash-chars"><span>羊</span><span>毛</span><span>情</span><span>报</span><span>局</span><span class="splash-seal">情报</span></p>
+      <div class="splash-line"></div>
+      <p class="splash-en">Yangmao Intel</p>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="wrap">
       <div class="masthead-kicker">
@@ -16,8 +26,10 @@
         <span>不代领 · 不绑卡 · 不填个人信息</span>
       </div>
       <div class="masthead">
+        <span class="masthead-watermark" aria-hidden="true">羊</span>
         <h1>羊毛情报局</h1>
         <p class="masthead-en">Yangmao Intel</p>
+        <span class="seal-rotor" aria-hidden="true"><span class="seal-rotor-char">羊</span></span>
       </div>
       <p class="tagline">
         免费福利先<strong>核官方页</strong>、再按 S/A/B/C 分级，绑卡、实名、自动续费、地区限制、新用户限定逐项标注，临期提醒、过期归档。只提供信息与官方链接，领不领、怎么领，你说了算。
@@ -25,6 +37,14 @@
       <dl class="stats" id="stats" aria-label="福利统计"></dl>
     </div>
   </header>
+
+  <!-- 快讯跑马灯：标题由 motion.js 从卡片数据生成（textContent 写入），hover 暂停 -->
+  <div class="ticker" aria-label="热门与临期快讯">
+    <span class="ticker-label">快讯</span>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="ticker-track"></div>
+    </div>
+  </div>
 
   <main class="wrap">
     <nav class="tabs" id="tabs" aria-label="分区"></nav>
@@ -191,5 +211,6 @@
   </footer>
 
   <script type="module" src="app.js"></script>
+  <script src="motion.js" defer></script>
 </body>
 </html>

@@ -748,3 +748,669 @@ main.wrap {
     transform: none;
   }
 }
+
+/* ============================================================
+   v2 动效层：开屏 / 报头主体 / 快讯 ticker / 卡片动效 / 交互细节
+   全部 transform / opacity（下划线用 background-size），不动画布局。
+   ============================================================ */
+
+/* ---------- 开屏 splash：活字落版 + 印章盖下 + 整屏揭开（约 1.4s） ---------- */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  cursor: pointer;
+  animation: splash-lift 0.38s cubic-bezier(0.7, 0, 0.3, 1) 1.02s forwards;
+}
+
+.splash::after {
+  /* 纸纹：极淡的斜向织纹，纯 CSS 渐变 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 6px,
+    rgba(217, 56, 30, 0.025) 6px 7px
+  );
+  pointer-events: none;
+}
+
+.splash-inner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 0 20px;
+}
+
+.splash-chars {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.06em;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(3rem, 13vw, 6.5rem);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.splash-chars > span {
+  display: inline-block;
+  opacity: 0;
+  animation: splash-stamp-char 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+}
+
+.splash-chars > span:nth-child(1) { animation-delay: 0.02s; --tilt: -3deg; }
+.splash-chars > span:nth-child(2) { animation-delay: 0.1s; --tilt: 2deg; }
+.splash-chars > span:nth-child(3) { animation-delay: 0.18s; --tilt: -2deg; }
+.splash-chars > span:nth-child(4) { animation-delay: 0.26s; --tilt: 3deg; }
+.splash-chars > span:nth-child(5) { animation-delay: 0.34s; --tilt: -2deg; }
+
+@keyframes splash-stamp-char {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(var(--tilt, 0deg)) translateY(-0.12em);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.96) rotate(0deg) translateY(0.01em);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* 朱红印章：最后盖下，带墨晕扩散 */
+.splash-seal {
+  margin-left: 0.18em;
+  padding: 0.14em 0.16em;
+  border-radius: 0.08em;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.34em;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  writing-mode: vertical-rl;
+  box-shadow: 0 0 0 0 rgba(217, 56, 30, 0.45);
+  animation: splash-seal-stamp 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) 0.58s forwards;
+}
+
+@keyframes splash-seal-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(10deg);
+    box-shadow: 0 0 0 0 rgba(217, 56, 30, 0);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-4deg);
+    box-shadow: 0 0 0 14px rgba(217, 56, 30, 0.28);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-4deg);
+    box-shadow: 0 0 0 26px rgba(217, 56, 30, 0);
+  }
+}
+
+.splash-line {
+  width: min(420px, 72vw);
+  height: 2px;
+  margin: 22px auto 14px;
+  background: var(--ink);
+  transform: scaleX(0);
+  animation: splash-line-grow 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.68s forwards;
+}
+
+@keyframes splash-line-grow {
+  to { transform: scaleX(1); }
+}
+
+.splash-en {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0;
+  animation: splash-en-in 0.45s ease 0.74s forwards;
+}
+
+@keyframes splash-en-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.3em;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.62em;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-lift {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+/* 点击/按键跳过：立即揭开 */
+.splash.splash-skip {
+  animation: splash-lift 0.32s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+
+/* ---------- 报头视觉主体：大「羊」水印 + 旋转印章徽记 + 视差 ---------- */
+
+.site-header {
+  --px: 0;
+  --py: 0;
+  overflow: hidden;
+}
+
+.masthead {
+  position: relative;
+}
+
+.masthead-watermark {
+  position: absolute;
+  right: -0.08em;
+  top: 50%;
+  z-index: 0;
+  font-family: var(--serif);
+  font-size: clamp(11rem, 30vw, 21rem);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--red);
+  opacity: 0.07;
+  pointer-events: none;
+  user-select: none;
+  transform: translate(calc(var(--px) * -18px), calc(-54% + var(--py) * -12px));
+  transition: transform 0.35s ease-out;
+}
+
+.masthead h1,
+.masthead-en {
+  position: relative;
+  z-index: 1;
+}
+
+.seal-rotor {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  margin-left: auto;
+  margin-bottom: 10px;
+  color: var(--red);
+  transform: translate(calc(var(--px) * 10px), calc(var(--py) * 8px));
+  transition: transform 0.35s ease-out;
+}
+
+.seal-rotor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px dashed var(--red);
+  border-radius: 50%;
+  opacity: 0.75;
+  animation: seal-spin 26s linear infinite;
+}
+
+.seal-rotor::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1.5px solid var(--red);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+
+.seal-rotor-char {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+@keyframes seal-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 报头入场：标题与导语在开屏揭开时顺势落版 */
+.masthead h1 {
+  animation: masthead-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.08s backwards;
+}
+
+.tagline {
+  animation: masthead-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.2s backwards;
+}
+
+@keyframes masthead-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 快讯 ticker ---------- */
+
+.ticker {
+  display: flex;
+  align-items: stretch;
+  margin-top: clamp(22px, 3.5vw, 36px);
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.ticker-label {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 9px 16px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+}
+
+.ticker-viewport {
+  flex: 1 1 auto;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+
+.ticker-track {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  will-change: transform;
+  animation: ticker-scroll 46s linear infinite;
+}
+
+.ticker:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+.ticker-track.ticker-static {
+  animation: none;
+}
+
+.ticker-item {
+  padding: 0 14px;
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
+}
+
+.ticker-dot {
+  color: var(--red);
+  font-size: 0.55rem;
+}
+
+@keyframes ticker-scroll {
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- tabs 滑动下划线 ---------- */
+
+.tabs {
+  position: relative;
+}
+
+.tab {
+  border-bottom-color: transparent;
+}
+
+.tab:hover {
+  border-bottom-color: transparent;
+}
+
+.tab[aria-pressed="true"] {
+  border-bottom-color: transparent;
+}
+
+.tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--red);
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+/* ---------- 按钮朱红填充扫过 / 链接下划线展开 / 搜索框 focus ---------- */
+
+.actions button,
+.actions .button-like,
+.form-actions button {
+  background-image: linear-gradient(var(--red), var(--red));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 100%;
+  transition: background-size 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease, border-color 0.2s ease;
+}
+
+.actions button:hover,
+.actions .button-like:hover,
+.form-actions button:hover {
+  background-color: transparent;
+  background-size: 100% 100%;
+  border-color: var(--red);
+  color: #fff;
+}
+
+.actions .ghost:hover,
+.form-actions .ghost:hover {
+  background-size: 100% 100%;
+  border-color: var(--red);
+  color: #fff;
+}
+
+.card-links a {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 2px;
+  padding-bottom: 3px;
+  transition: background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+}
+
+.card-links a:first-child {
+  background-size: 100% 2px;
+}
+
+.card-links a:hover {
+  background-size: 0% 2px;
+  background-position: 100% 100%;
+}
+
+.field input,
+.field select {
+  transition: border-color 0.2s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.field input:focus,
+.field select:focus {
+  border-bottom-color: var(--red);
+  box-shadow: 0 10px 22px -14px rgba(217, 56, 30, 0.55);
+  transform: translateY(-1px);
+}
+
+/* ---------- 卡片动效：入场 stagger / hover 上浮光泽 / 等级水印 ---------- */
+
+.card {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(var(--red), var(--red));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 3px;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s ease, border-color 0.2s ease,
+    background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 超大等级字母水印 */
+.card::after {
+  content: attr(data-grade);
+  position: absolute;
+  right: -0.12em;
+  bottom: -0.28em;
+  z-index: 0;
+  font-family: var(--serif);
+  font-size: 9.5rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  opacity: 0.045;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 0.3s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:has(.grade-S)::after {
+  color: var(--red);
+  opacity: 0.07;
+}
+
+/* 光泽扫过 */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.34) 50%,
+    transparent 58%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.card:hover {
+  transform: translateY(-4px) scale(1.008);
+  border-color: var(--line-strong);
+  background-size: 100% 3px;
+  box-shadow: 0 18px 34px -18px rgba(22, 19, 14, 0.38);
+}
+
+.card:hover::before {
+  transform: translateX(130%);
+  transition: transform 0.65s ease;
+}
+
+.card:hover::after {
+  opacity: 0.09;
+  transform: translateY(-6px) rotate(-3deg);
+}
+
+.card:has(.grade-S):hover::after {
+  opacity: 0.13;
+}
+
+/* 入场：motion.js 加 will-reveal 后由 IntersectionObserver 加 in */
+.card.will-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.card.will-reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.5s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s ease, border-color 0.2s ease,
+    background-size 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card.will-reveal.in:hover {
+  transform: translateY(-4px) scale(1.008);
+}
+
+.card.archived.will-reveal.in {
+  opacity: 0.62;
+}
+
+/* 等级印章：微倾待盖，hover 回正放大 */
+.grade-badge {
+  transform: rotate(-4deg);
+  transition: transform 0.26s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+.card:hover .grade-badge {
+  transform: rotate(0deg) scale(1.14);
+}
+
+/* 分类小色点 */
+.category::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  vertical-align: 1px;
+}
+
+/* 卡片标题 hover 微移，呼应剪报被抽起 */
+.card h3 {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card:hover h3 {
+  transform: translateX(3px);
+}
+
+/* ---------- 深色模式适配 ---------- */
+
+@media (prefers-color-scheme: dark) {
+  .splash::after {
+    background: repeating-linear-gradient(
+      45deg,
+      transparent 0 6px,
+      rgba(240, 86, 58, 0.04) 6px 7px
+    );
+  }
+
+  .ticker {
+    background: #0f0d0a;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .card:hover {
+    box-shadow: 0 18px 34px -16px rgba(0, 0, 0, 0.75);
+  }
+
+  .card::before {
+    background: linear-gradient(
+      105deg,
+      transparent 42%,
+      rgba(255, 240, 220, 0.13) 50%,
+      transparent 58%
+    );
+  }
+
+  .masthead-watermark {
+    opacity: 0.09;
+  }
+}
+
+/* ---------- 小屏 ---------- */
+
+@media (max-width: 560px) {
+  .seal-rotor {
+    width: 56px;
+    height: 56px;
+  }
+
+  .seal-rotor-char {
+    font-size: 1.45rem;
+  }
+
+  .ticker-label {
+    padding: 8px 12px;
+    letter-spacing: 0.18em;
+  }
+
+  .ticker-item {
+    font-size: 0.88rem;
+  }
+
+  .card::after {
+    font-size: 7.5rem;
+  }
+}
+
+/* ---------- reduced-motion：直接终态 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .splash {
+    display: none;
+  }
+
+  .masthead h1,
+  .tagline,
+  .seal-rotor::before,
+  .ticker-track {
+    animation: none !important;
+  }
+
+  .masthead-watermark,
+  .seal-rotor {
+    transform: none;
+  }
+
+  .masthead-watermark {
+    transform: translateY(-54%);
+  }
+
+  .card.will-reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card:hover,
+  .card:hover h3,
+  .card:hover .grade-badge {
+    transform: none;
+  }
+
+  .card::before {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* 开屏被跳过时报头立即入场，不等原定时 */
+.splash-done .masthead h1,
+.splash-done .tagline {
+  animation-delay: 0s;
+}
+
+/* 入场初始态不走过渡，避免先闪现再下沉 */
+.card.will-reveal {
+  transition: none;
+}
