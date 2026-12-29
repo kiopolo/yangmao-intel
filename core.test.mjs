@@ -5,16 +5,22 @@ import { readFile } from "node:fs/promises";
 
 import {
   computeStats,
+  dealStatus,
   dedupeByClaimUrl,
+  defaultSortForSection,
   filterDeals,
   formatCountdown,
   isArchived,
   isExpiringSoon,
+  isLongTerm,
+  keyConditions,
+  latestVerifiedAt,
   listCategories,
   matchesSection,
   mergeDeals,
   pitfallText,
   queryDeals,
+  soonestExpiring,
   sortDeals,
   validateDeal,
 } from "./core.js";
@@ -159,7 +165,7 @@ test("排序：截止升序无截止最后，等级 S 在前，核实新在前",
     ["new-check", "old-check"],
   );
 
-  // 同级：截止近在前、无截止最后；截止相同按最近核实
+  // 同级：最近核实优先；核实时间相同再按截止近在前、无截止最后
   const sameGrade = [
     makeDeal({ id: "a-none", grade: "A", deadline: null }),
     makeDeal({ id: "a-late", grade: "A", deadline: "2027-06-01T00:00:00+08:00" }),
@@ -179,7 +185,7 @@ test("排序：截止升序无截止最后，等级 S 在前，核实新在前",
   ];
   assert.deepEqual(
     sortDeals(sameGrade, "grade").map((deal) => deal.id),
-    ["s-none", "a-early-new", "a-early-old", "a-late", "a-none"],
+    ["s-none", "a-early-new", "a-late", "a-none", "a-early-old"],
   );
   // 默认排序即等级高→低（不传 sortBy / queryDeals 不传 sortBy）
   assert.deepEqual(
@@ -247,4 +253,114 @@ test("倒计时与避坑文案", () => {
   assert.equal(pitfallText("cardBinding", "no"), "无需绑卡");
   assert.equal(pitfallText("autoRenew", "yes"), "有自动续费");
   assert.equal(pitfallText("region", "unknown"), "地区限制未知");
+});
+
+test("长期可领分区：permanent 或无截止，归档的不算", () => {
+  const perm = makeDeal({ id: "perm", permanent: true });
+  const noDeadline = makeDeal({ id: "no-dl", deadline: null });
+  const plain = makeDeal({ id: "plain" });
+  const expiredPerm = makeDeal({
+    id: "expired-perm",
+    permanent: true,
+    deadline: "2026-12-01T00:00:00+08:00",
+  });
+  assert.equal(isLongTerm(perm), true);
+  assert.equal(isLongTerm(noDeadline), true);
+  assert.equal(isLongTerm(plain), false);
+  assert.equal(matchesSection(perm, "longterm", {}, NOW), true);
+  assert.equal(matchesSection(noDeadline, "longterm", {}, NOW), true);
+  assert.equal(matchesSection(plain, "longterm", {}, NOW), false);
+  assert.equal(matchesSection(expiredPerm, "longterm", {}, NOW), false);
+  const stats = computeStats([perm, noDeadline, plain, expiredPerm], {}, NOW);
+  assert.equal(stats.longterm, 2);
+  assert.equal(stats.total, 3);
+});
+
+test("临期分区默认最早截止优先，其余分区默认等级", () => {
+  assert.equal(defaultSortForSection("expiring"), "deadline");
+  assert.equal(defaultSortForSection("all"), "grade");
+  assert.equal(defaultSortForSection("hot"), "grade");
+  const deals = [
+    makeDeal({ id: "s-later", grade: "S", deadline: "2027-01-01T00:00:00+08:00" }),
+    makeDeal({ id: "b-sooner", grade: "B", deadline: "2026-12-30T08:00:00+08:00" }),
+    makeDeal({ id: "a-mid", grade: "A", deadline: "2026-12-31T08:00:00+08:00" }),
+  ];
+  // 临期默认：剩约 12 小时的 B 级排在剩约 2 天的 S 级前面
+  assert.deepEqual(
+    queryDeals(deals, { section: "expiring", now: NOW }).map((deal) => deal.id),
+    ["b-sooner", "a-mid", "s-later"],
+  );
+  // 全部默认：等级高 → 低
+  assert.deepEqual(
+    queryDeals(deals, { section: "all", now: NOW }).map((deal) => deal.id),
+    ["s-later", "a-mid", "b-sooner"],
+  );
+  // 显式指定排序时尊重指定值
+  assert.deepEqual(
+    queryDeals(deals, { section: "expiring", sortBy: "grade", now: NOW }).map(
+      (deal) => deal.id,
+    ),
+    ["s-later", "a-mid", "b-sooner"],
+  );
+});
+
+test("最近更新与最临期条目", () => {
+  const deals = [
+    makeDeal({ id: "old", verifiedAt: "2026-12-20T09:00:00+08:00" }),
+    makeDeal({ id: "new", verifiedAt: "2026-12-29T18:30:00+08:00" }),
+    makeDeal({ id: "bad", verifiedAt: "不是日期" }),
+  ];
+  assert.equal(latestVerifiedAt(deals), Date.parse("2026-12-29T18:30:00+08:00"));
+  assert.equal(latestVerifiedAt([]), null);
+
+  const expiring = [
+    makeDeal({ id: "later", deadline: "2027-01-01T00:00:00+08:00" }),
+    makeDeal({ id: "soonest", deadline: "2026-12-29T21:00:00+08:00" }),
+    makeDeal({ id: "expired", deadline: "2026-12-29T19:00:00+08:00" }),
+    makeDeal({ id: "far", deadline: "2027-06-30T00:00:00+08:00" }),
+  ];
+  assert.equal(soonestExpiring(expiring, NOW)?.id, "soonest");
+  assert.equal(soonestExpiring([expiring[3]], NOW), null);
+});
+
+test("关键条件拆分：已确认门槛与未确认名单分开", () => {
+  const deal = makeDeal({
+    realName: "yes",
+    region: "yes",
+    cardBinding: "unknown",
+    autoRenew: "unknown",
+    newUserOnly: "no",
+  });
+  assert.deepEqual(keyConditions(deal), {
+    required: ["需实名认证", "有地区限制"],
+    unknown: ["绑卡", "自动续费"],
+  });
+  assert.deepEqual(keyConditions(makeDeal()), { required: [], unknown: [] });
+});
+
+test("条目状态：已截止 / 临期 / 截止未公布 / 可领取", () => {
+  assert.equal(
+    dealStatus(makeDeal({ deadline: "2026-12-01T00:00:00+08:00" }), NOW),
+    "archived",
+  );
+  assert.equal(
+    dealStatus(makeDeal({ deadline: "2026-12-30T20:00:00+08:00" }), NOW),
+    "expiring",
+  );
+  assert.equal(dealStatus(makeDeal({ deadline: null }), NOW), "no-deadline");
+  assert.equal(
+    dealStatus(makeDeal({ deadline: "2027-06-30T00:00:00+08:00" }), NOW),
+    "claimable",
+  );
+});
+
+test("搜索可匹配官方链接域名且忽略大小写", () => {
+  const deals = [
+    makeDeal({ id: "qiniu", claimUrl: "https://www.qiniu.com/ai/free" }),
+    makeDeal({ id: "other", claimUrl: "https://example.com/claim/2" }),
+  ];
+  assert.deepEqual(
+    filterDeals(deals, { query: "QINIU", now: NOW }).map((deal) => deal.id),
+    ["qiniu"],
+  );
 });
