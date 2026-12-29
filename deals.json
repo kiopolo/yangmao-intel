@@ -782,7 +782,7 @@
   {
     "id": "deal-48",
     "product": "AMD 中国站 Token Factory 免费模型 API",
-    "benefit": "【真免费·已领取】AMD 官方托管模型每日免费额度，北京时间00:00重置、不消耗GPU算力积分；一把 Key 通调，兼容 OpenAI 与 Anthropic Messages（可接 Claude Code）。2026-12-28 实测：注册后自动生成 Key，页面 18 个模型，含 DeepSeek-V4.1-Flash、Qwen4-35B-A3B、GLM-5.3-Flash、MiMo-V2.6-Flash 等；新用户活动期至2027-01-11 20:23，活动期额度高于兑换档、无需开积分兑换，当前每日 5 pts",
+    "benefit": "【真免费】AMD 官方托管模型每日免费额度，北京时间00:00重置、不消耗GPU算力积分；一把 Key 通调，兼容 OpenAI 与 Anthropic Messages（可接 Claude Code）。2026-12-28 实测：注册后自动生成 Key，页面 18 个模型，含 DeepSeek-V4.1-Flash、Qwen4-35B-A3B、GLM-5.3-Flash、MiMo-V2.6-Flash 等；新用户活动期至2027-01-11 20:23，活动期额度高于兑换档、无需开积分兑换，当前每日 5 pts",
     "category": "免费API/Token",
     "grade": "S",
     "claimUrl": "https://developer.amd.com.cn/radeon/tokenfactory",
