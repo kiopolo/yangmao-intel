@@ -1,17 +1,22 @@
 // app.js — 羊毛情报局的 DOM 渲染与交互层，纯逻辑在 core.js。
 // 无外部请求（仅同目录 deals.json / deals.sample.json）、无追踪、无第三方 CDN。
+// v5：压缩刊头、即将截止通栏、四分区、卡片固定顺序、详情面板、
+// 「我的」收藏/已领取、数据管理与核验说明收进面板、手机筛选底部面板。
 
 import {
   PITFALL_FIELDS,
   SECTIONS,
   computeStats,
+  dealStatus,
+  defaultSortForSection,
   formatCountdown,
   isArchived,
-  isExpiringSoon,
+  keyConditions,
+  latestVerifiedAt,
   listCategories,
   mergeDeals,
-  pitfallText,
   queryDeals,
+  soonestExpiring,
   validateDeal,
 } from "./core.js";
 
@@ -178,6 +183,17 @@ const DEFAULT_DEALS = [
     }
   ];
 
+const MAIN_SECTIONS = SECTIONS.map((section) => section.key);
+const SECTION_TITLES = {
+  all: "全部福利",
+  hot: "热门福利",
+  expiring: "临期福利",
+  longterm: "长期可领",
+  favorite: "我的收藏",
+  claimed: "已领取",
+  archived: "历史归档",
+};
+
 const state = {
   deals: [],
   marks: { claimed: [], favorites: [] },
@@ -186,20 +202,35 @@ const state = {
   grade: "all",
   category: "all",
   sortBy: "grade",
-  expanded: new Set(), // 展开详情的卡片 id，仅内存，刷新回折叠
+  sortManual: false, // 用户手动改过排序后，切分区不再覆盖
+  detailId: null,
 };
 
 const els = {
-  stats: document.querySelector("#stats"),
+  updated: document.querySelector("#updated"),
+  deadlineBar: document.querySelector("#deadline-bar"),
   tabs: document.querySelector("#tabs"),
+  mineTabs: document.querySelector("#mine-tabs"),
+  mineFavoriteCount: document.querySelector("#mine-favorite-count"),
+  mineClaimedCount: document.querySelector("#mine-claimed-count"),
   search: document.querySelector("#search"),
   gradeFilter: document.querySelector("#grade-filter"),
   categoryFilter: document.querySelector("#category-filter"),
   sortBy: document.querySelector("#sort-by"),
+  chips: document.querySelector("#chips"),
+  listTitle: document.querySelector("#list-title"),
   cards: document.querySelector("#cards"),
   empty: document.querySelector("#empty"),
   resultCount: document.querySelector("#result-count"),
   status: document.querySelector("#status"),
+  detailPanel: document.querySelector("#detail-panel"),
+  detailBody: document.querySelector("#detail-body"),
+  guidePanel: document.querySelector("#guide-panel"),
+  dataPanel: document.querySelector("#data-panel"),
+  filterPanel: document.querySelector("#filter-panel"),
+  sheetCategory: document.querySelector("#sheet-category"),
+  sheetGrade: document.querySelector("#sheet-grade"),
+  filterApply: document.querySelector("#filter-apply"),
   toggleForm: document.querySelector("#toggle-form"),
   formSection: document.querySelector("#add-form-section"),
   form: document.querySelector("#add-form"),
@@ -209,6 +240,8 @@ const els = {
   exportButton: document.querySelector("#export-button"),
   resetButton: document.querySelector("#reset-button"),
 };
+
+/* ---------- 本地存储 ---------- */
 
 function storageGet(key) {
   try {
@@ -297,6 +330,8 @@ async function loadDeals() {
   return storedDeals.length > 0 ? storedDeals : validDeals(DEFAULT_DEALS);
 }
 
+/* ---------- 格式化 ---------- */
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -306,146 +341,153 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-const dateFormatter = new Intl.DateTimeFormat("zh-Hans-CN", {
+// 所有时间统一按北京时间展示并标注。
+const beijingParts = new Intl.DateTimeFormat("zh-Hans-CN", {
+  timeZone: "Asia/Shanghai",
   year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
+  month: "numeric",
+  day: "numeric",
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
 });
 
-function formatDate(value) {
-  const time = Date.parse(value ?? "");
-  return Number.isFinite(time) ? dateFormatter.format(time) : "未公布";
+function formatBeijing(value) {
+  const time = typeof value === "number" ? value : Date.parse(value ?? "");
+  if (!Number.isFinite(time)) return "未公布";
+  const parts = Object.fromEntries(
+    beijingParts.formatToParts(time).map((part) => [part.type, part.value]),
+  );
+  const currentYear = beijingParts
+    .formatToParts(Date.now())
+    .find((part) => part.type === "year")?.value;
+  const date =
+    parts.year === currentYear
+      ? `${parts.month}/${parts.day}`
+      : `${parts.year}/${parts.month}/${parts.day}`;
+  return `${date} ${parts.hour}:${parts.minute}`;
+}
+
+function domainOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
 }
 
 function setStatus(message) {
   els.status.textContent = message;
 }
 
-function renderStats(now) {
-  const stats = computeStats(state.deals, state.marks, now);
-  const items = [
-    ["总数", stats.total],
-    ["热门 S+A", stats.hot],
-    ["临期 72 小时", stats.expiring],
-    ["永久", stats.permanent],
-    ["已领取", stats.claimed],
-    ["收藏", stats.favorite],
-    ["已归档", stats.archived],
-  ];
-  els.stats.innerHTML = items
-    .map(
-      ([label, value]) =>
-        `<div class="stat"><dt>${escapeHtml(label)}</dt><dd>${value}</dd></div>`,
-    )
-    .join("");
-  return stats;
+/* ---------- 刊头与临期通栏 ---------- */
+
+function renderUpdated() {
+  const latest = latestVerifiedAt(state.deals);
+  els.updated.textContent =
+    latest === null
+      ? "最近更新 — · 北京时间"
+      : `最近更新 ${formatBeijing(latest)} · 北京时间`;
 }
+
+function renderDeadlineBar(now, stats) {
+  const deal = soonestExpiring(state.deals, now);
+  if (!deal) {
+    els.deadlineBar.hidden = true;
+    els.deadlineBar.innerHTML = "";
+    return;
+  }
+  els.deadlineBar.hidden = false;
+  els.deadlineBar.innerHTML = `
+    <span class="deadline-label">即将截止</span>
+    <p class="deadline-title">${escapeHtml(deal.product)}</p>
+    <span class="deadline-remaining">${escapeHtml(formatCountdown(deal.deadline, now))}</span>
+    ${stats.expiring > 1 ? `<button type="button" class="text-button deadline-all" data-action="view-expiring">查看全部临期</button>` : ""}
+    <button type="button" class="text-button deadline-detail" data-action="open-detail" data-id="${escapeHtml(deal.id)}">查看详情 ›</button>`;
+}
+
+/* ---------- 分区 / 筛选 / 结果行 ---------- */
 
 function renderTabs(stats) {
   const counts = {
     all: stats.total,
     hot: stats.hot,
     expiring: stats.expiring,
-    permanent: stats.permanent,
-    claimed: stats.claimed,
-    favorite: stats.favorite,
-    archived: stats.archived,
+    longterm: stats.longterm,
   };
+  const inMine = state.section === "favorite" || state.section === "claimed";
+  els.tabs.hidden = inMine || state.section === "archived";
   els.tabs.innerHTML = SECTIONS.map(
     (section) => `
       <button type="button" class="tab" data-section="${section.key}"
         aria-pressed="${state.section === section.key}">
-        ${escapeHtml(section.label)}
-        <span class="tab-count">${counts[section.key] ?? 0}</span>
+        ${escapeHtml(section.label)}<span class="tab-count">${counts[section.key] ?? 0}</span>
       </button>`,
   ).join("");
+  els.mineTabs.hidden = !inMine;
+  els.mineFavoriteCount.textContent = String(stats.favorite);
+  els.mineClaimedCount.textContent = String(stats.claimed);
+  els.mineTabs.querySelectorAll("[data-mine]").forEach((button) => {
+    button.setAttribute(
+      "aria-pressed",
+      String(state.section === button.dataset.mine),
+    );
+  });
 }
 
-function renderCategoryOptions() {
-  const current = state.category;
-  const categories = listCategories(state.deals);
-  els.categoryFilter.innerHTML =
+function categoryOptionsHtml() {
+  return (
     `<option value="all">全部分类</option>` +
-    categories
+    listCategories(state.deals)
       .map(
         (category) =>
           `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`,
       )
-      .join("");
-  els.categoryFilter.value = categories.includes(current) ? current : "all";
-  state.category = els.categoryFilter.value;
+      .join("")
+  );
 }
 
-function pitfallList(deal) {
-  const items = PITFALL_FIELDS.map(({ key }) => {
-    const value = deal[key];
-    return `<li class="pitfall ${escapeHtml(value)}">${escapeHtml(pitfallText(key, value))}</li>`;
-  }).join("");
-  return `<ul class="pitfalls" aria-label="避坑标注">${items}</ul>`;
+function renderFilterControls() {
+  const categories = listCategories(state.deals);
+  if (!categories.includes(state.category)) state.category = "all";
+  const options = categoryOptionsHtml();
+  els.categoryFilter.innerHTML = options;
+  els.sheetCategory.innerHTML = options;
+  els.categoryFilter.value = state.category;
+  els.sheetCategory.value = state.category;
+  els.gradeFilter.value = state.grade;
+  els.sheetGrade.value = state.grade;
+  els.sortBy.value = state.sortBy;
 }
 
-function cardHtml(deal, now, index) {
-  const archived = isArchived(deal, now);
-  const expiring = !archived && isExpiringSoon(deal, now);
-  const claimed = state.marks.claimed.includes(deal.id);
-  const favorite = state.marks.favorites.includes(deal.id);
-  const badges = [
-    `<span class="grade-badge grade-${escapeHtml(deal.grade)}" aria-label="${escapeHtml(deal.grade)} 级">${escapeHtml(deal.grade)}</span>`,
-    `<span class="category">${escapeHtml(deal.category)}</span>`,
-    deal.permanent ? `<span class="permanent-badge">权益永久</span>` : "",
-    expiring ? `<span class="expiring-badge">临期</span>` : "",
-    archived ? `<span class="archived-badge">已归档</span>` : "",
-  ].join("");
-
-  const expanded = state.expanded.has(deal.id);
-  const detailsId = `card-details-${index}`;
-
-  return `
-    <article class="card${archived ? " archived" : ""}${expanded ? " expanded" : ""}">
-      <div class="card-head">${badges}</div>
-      <h3>${escapeHtml(deal.product)}</h3>
-      <p class="benefit">${escapeHtml(deal.benefit)}</p>
-      <button type="button" class="details-toggle" data-action="toggle-details"
-        data-id="${escapeHtml(deal.id)}" aria-expanded="${expanded}"
-        aria-controls="${detailsId}">
-        <span class="details-toggle-label">${expanded ? "收起" : "展开详情"}</span>
-        <span class="details-chevron" aria-hidden="true"></span>
-      </button>
-      <div class="card-details" id="${detailsId}">
-        <div class="card-details-inner">
-          <p class="conditions">条件：${escapeHtml(deal.conditions)}</p>
-          <p class="risk">风险：${escapeHtml(deal.riskNote)}</p>
-          ${pitfallList(deal)}
-        </div>
-      </div>
-      <p class="card-meta">
-        截止：${deal.deadline ? escapeHtml(formatDate(deal.deadline)) : "未公布"}
-        （${escapeHtml(formatCountdown(deal.deadline, now))}）<br>
-        核实：${escapeHtml(formatDate(deal.verifiedAt))}
-      </p>
-      <div class="card-links">
-        <a href="${escapeHtml(deal.claimUrl)}" target="_blank" rel="noopener noreferrer">官方领取链接</a>
-        <a href="${escapeHtml(deal.sourceUrl)}" target="_blank" rel="noopener noreferrer">来源</a>
-      </div>
-      <div class="card-actions">
-        <button type="button" data-action="toggle-claimed" data-id="${escapeHtml(deal.id)}"
-          aria-pressed="${claimed}">${claimed ? "✓ 已领取" : "标记已领取"}</button>
-        <button type="button" data-action="toggle-favorite" data-id="${escapeHtml(deal.id)}"
-          aria-pressed="${favorite}">${favorite ? "★ 已收藏" : "收藏"}</button>
-      </div>
-    </article>`;
+function renderChips() {
+  const chips = [];
+  if (!MAIN_SECTIONS.includes(state.section)) {
+    chips.push(
+      `<button type="button" class="back-chip" data-action="view-all">← 返回全部福利</button>`,
+    );
+  }
+  if (state.query.trim() !== "") {
+    chips.push(
+      `<span class="chip">搜索「${escapeHtml(state.query.trim())}」<button type="button" data-action="clear-query" aria-label="清除搜索">×</button></span>`,
+    );
+  }
+  if (state.category !== "all") {
+    chips.push(
+      `<span class="chip">分类：${escapeHtml(state.category)}<button type="button" data-action="clear-category" aria-label="清除分类筛选">×</button></span>`,
+    );
+  }
+  if (state.grade !== "all") {
+    chips.push(
+      `<span class="chip">${escapeHtml(state.grade)} 级<button type="button" data-action="clear-grade" aria-label="清除等级筛选">×</button></span>`,
+    );
+  }
+  els.chips.hidden = chips.length === 0;
+  els.chips.innerHTML = chips.join("");
 }
 
-function render() {
-  const now = Date.now();
-  const stats = renderStats(now);
-  renderTabs(stats);
-  renderCategoryOptions();
-
-  const visible = queryDeals(state.deals, {
+function visibleDeals(now) {
+  return queryDeals(state.deals, {
     section: state.section,
     query: state.query,
     grade: state.grade,
@@ -454,11 +496,298 @@ function render() {
     marks: state.marks,
     now,
   });
+}
 
-  els.cards.innerHTML = visible.map((deal, index) => cardHtml(deal, now, index)).join("");
+function hasActiveFilters() {
+  return (
+    state.query.trim() !== "" || state.category !== "all" || state.grade !== "all"
+  );
+}
+
+function renderEmpty() {
+  let message;
+  let actions = "";
+  if (hasActiveFilters()) {
+    message = "没有找到符合当前条件的福利。试试去掉一个筛选条件。";
+    actions = `
+      <div class="empty-actions">
+        <button type="button" class="primary" data-action="clear-filters">清除筛选</button>
+        <button type="button" data-action="view-all">查看全部</button>
+      </div>`;
+  } else if (state.section === "expiring") {
+    message = "未来 72 小时没有已确认截止的福利。";
+    actions = `<div class="empty-actions"><button type="button" class="primary" data-action="view-all">查看全部</button></div>`;
+  } else if (state.section === "favorite") {
+    message = "还没有收藏。可以在福利卡右上角收藏想晚点看的项目。";
+    actions = `<div class="empty-actions"><button type="button" class="primary" data-action="view-all">去看看福利</button></div>`;
+  } else if (state.section === "claimed") {
+    message = "还没有标记领取的福利。领到之后可以在卡片上标记，方便日后核对续费。";
+    actions = `<div class="empty-actions"><button type="button" class="primary" data-action="view-all">去看看福利</button></div>`;
+  } else if (state.section === "archived") {
+    message = "暂无已归档福利。截止已过的条目会移到这里保留记录。";
+    actions = `<div class="empty-actions"><button type="button" class="primary" data-action="view-all">查看全部</button></div>`;
+  } else {
+    message = "这个分区暂时没有福利。";
+    actions = `<div class="empty-actions"><button type="button" class="primary" data-action="view-all">查看全部</button></div>`;
+  }
+  els.empty.innerHTML = `<p>${escapeHtml(message)}</p>${actions}`;
+}
+
+/* ---------- 卡片 ---------- */
+
+function conditionsHtml(deal) {
+  const { required, unknown } = keyConditions(deal);
+  const parts = [];
+  if (required.length > 0) {
+    parts.push(
+      `<span class="cond-required">${required.map(escapeHtml).join(" · ")}</span>`,
+    );
+  }
+  if (unknown.length > 0) {
+    parts.push(
+      `<span class="cond-unknown">未确认：${unknown.map(escapeHtml).join("、")}</span>`,
+    );
+  }
+  if (parts.length === 0) {
+    parts.push(
+      `<span class="cond-clear">已核：无需绑卡、实名，无自动续费</span>`,
+    );
+  }
+  return `<p class="card-conditions">${parts.join("　")}</p>`;
+}
+
+function deadlineHtml(deal, now) {
+  const status = dealStatus(deal, now);
+  if (status === "archived") {
+    return `<span class="card-deadline">已截止 ${escapeHtml(formatBeijing(deal.deadline))} · 北京时间</span>`;
+  }
+  if (status === "expiring") {
+    return `<span class="card-deadline is-expiring">${escapeHtml(formatCountdown(deal.deadline, now))} · ${escapeHtml(formatBeijing(deal.deadline))} 截止（北京时间）</span>`;
+  }
+  if (deal.deadline) {
+    const permanent = deal.permanent
+      ? ` <span class="card-permanent">· 领取后权益永久</span>`
+      : "";
+    return `<span class="card-deadline">领取截止 ${escapeHtml(formatBeijing(deal.deadline))} · 北京时间</span>${permanent}`;
+  }
+  if (deal.permanent) {
+    return `<span class="card-deadline">长期可领</span> <span class="card-permanent">· 领取后权益永久</span>`;
+  }
+  return `<span class="card-deadline">截止未公布</span>`;
+}
+
+function cardHtml(deal, now) {
+  const archived = isArchived(deal, now);
+  const claimed = state.marks.claimed.includes(deal.id);
+  const favorite = state.marks.favorites.includes(deal.id);
+  return `
+    <article class="card${archived ? " archived" : ""}">
+      <div class="card-top">
+        <span class="grade-pill grade-${escapeHtml(deal.grade)}">${escapeHtml(deal.grade)} 级</span>
+        <span class="card-category">${escapeHtml(deal.category)}</span>
+        ${claimed ? `<span class="claimed-pill">已领取</span>` : ""}
+        <button type="button" class="bookmark" data-action="toggle-favorite" data-id="${escapeHtml(deal.id)}"
+          aria-pressed="${favorite}" aria-label="${favorite ? "取消收藏" : "收藏"}「${escapeHtml(deal.product)}」">${favorite ? "★" : "☆"}</button>
+      </div>
+      <h3>${escapeHtml(deal.product)}</h3>
+      <p class="card-benefit">${escapeHtml(deal.benefit)}</p>
+      ${conditionsHtml(deal)}
+      <p class="card-meta">
+        ${deadlineHtml(deal, now)}<br>
+        最近核实 ${escapeHtml(formatBeijing(deal.verifiedAt))}
+      </p>
+      <div class="card-actions">
+        <a class="btn-primary${archived ? " is-archived" : ""}" href="${escapeHtml(deal.claimUrl)}"
+          target="_blank" rel="noopener noreferrer">${archived ? "查看官方页 ↗" : "前往官方页 ↗"}</a>
+        <button type="button" class="btn-detail" data-action="open-detail" data-id="${escapeHtml(deal.id)}">条件与核实记录</button>
+      </div>
+      <div class="card-subactions">
+        <button type="button" class="claim-toggle" data-action="toggle-claimed" data-id="${escapeHtml(deal.id)}"
+          aria-pressed="${claimed}">${claimed ? "✓ 已领取 · 撤销" : "标记已领取"}</button>
+        <span class="card-domain">${escapeHtml(domainOf(deal.claimUrl))}</span>
+      </div>
+    </article>`;
+}
+
+/* ---------- 详情面板 ---------- */
+
+const STATUS_TEXT = {
+  claimable: "可领取",
+  expiring: "临期",
+  "no-deadline": "截止未公布",
+  archived: "已截止",
+};
+
+function conditionValueText(key, value) {
+  if (value === "unknown") return "未确认";
+  const yesText = {
+    cardBinding: "需要",
+    realName: "需要",
+    autoRenew: "有",
+    region: "有",
+    newUserOnly: "是",
+  };
+  const noText = {
+    cardBinding: "不需要",
+    realName: "不需要",
+    autoRenew: "无",
+    region: "无",
+    newUserOnly: "否",
+  };
+  return value === "yes" ? yesText[key] : noText[key];
+}
+
+function detailHtml(deal, now) {
+  const status = dealStatus(deal, now);
+  const archived = status === "archived";
+  const claimed = state.marks.claimed.includes(deal.id);
+  const favorite = state.marks.favorites.includes(deal.id);
+  const statusText =
+    status === "no-deadline" && deal.permanent
+      ? "长期可领"
+      : STATUS_TEXT[status];
+  const deadlineText = deal.deadline
+    ? `${formatBeijing(deal.deadline)} · 北京时间${status === "expiring" ? `（${formatCountdown(deal.deadline, now)}）` : ""}`
+    : deal.permanent
+      ? "长期可领（官方未公布截止）"
+      : "截止未公布";
+  const benefitValidity = deal.permanent
+    ? "领取后权益永久"
+    : "未公布，以官方页为准";
+  const conditionItems = PITFALL_FIELDS.map(({ key, label }) => {
+    const value = deal[key];
+    const cls = value === "yes" ? " is-yes" : value === "unknown" ? " is-unknown" : "";
+    return `<li><span>${escapeHtml(label)}</span><span class="condition-value${cls}">${escapeHtml(conditionValueText(key, value))}</span></li>`;
+  }).join("");
+
+  return `
+    <div class="detail-top">
+      <span class="grade-pill grade-${escapeHtml(deal.grade)}">${escapeHtml(deal.grade)} 级</span>
+      <span class="card-category">${escapeHtml(deal.category)}</span>
+      <span class="detail-status is-${status}">${escapeHtml(statusText)}</span>
+      ${claimed ? `<span class="claimed-pill">已领取</span>` : ""}
+    </div>
+    <h2 id="detail-title">${escapeHtml(deal.product)}</h2>
+    <p class="detail-benefit">${escapeHtml(deal.benefit)}</p>
+
+    <div class="detail-cta">
+      <a class="btn-primary${archived ? " is-archived" : ""}" href="${escapeHtml(deal.claimUrl)}"
+        target="_blank" rel="noopener noreferrer">${archived ? "查看官方页（已截止）↗" : "前往官方页 ↗"}</a>
+    </div>
+    <div class="detail-personal">
+      <button type="button" data-action="toggle-favorite" data-id="${escapeHtml(deal.id)}"
+        aria-pressed="${favorite}">${favorite ? "★ 已收藏 · 撤销" : "☆ 收藏"}</button>
+      <button type="button" data-action="toggle-claimed" data-id="${escapeHtml(deal.id)}"
+        aria-pressed="${claimed}">${claimed ? "✓ 已领取 · 撤销" : "标记已领取"}</button>
+    </div>
+
+    <section class="detail-section">
+      <h3>领取条件</h3>
+      <ul class="condition-list">${conditionItems}</ul>
+      <p class="detail-conditions-text">${escapeHtml(deal.conditions)}</p>
+    </section>
+
+    <section class="detail-section">
+      <h3>领取路径</h3>
+      <p>前往官方站 <strong>${escapeHtml(domainOf(deal.claimUrl))}</strong>，按官方页提示的入口领取。情报局不代领、不绑卡、不填个人信息。</p>
+    </section>
+
+    <section class="detail-section">
+      <h3>时间</h3>
+      <dl>
+        <div class="detail-kv"><dt>领取截止</dt><dd>${escapeHtml(deadlineText)}</dd></div>
+        <div class="detail-kv"><dt>权益有效期</dt><dd>${escapeHtml(benefitValidity)}</dd></div>
+        <div class="detail-kv"><dt>最近核验</dt><dd>${escapeHtml(formatBeijing(deal.verifiedAt))} · 北京时间</dd></div>
+      </dl>
+    </section>
+
+    <section class="detail-section detail-links">
+      <h3>核验记录</h3>
+      <p>官方规则：<a href="${escapeHtml(deal.claimUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(deal.claimUrl)}</a></p>
+      <p>线索来源：<a href="${escapeHtml(deal.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(deal.sourceUrl)}</a></p>
+      <p class="detail-risk">${escapeHtml(deal.riskNote)}</p>
+    </section>`;
+}
+
+function renderDetail() {
+  const deal = state.deals.find((item) => item.id === state.detailId);
+  if (!deal) return;
+  els.detailBody.innerHTML = detailHtml(deal, Date.now());
+}
+
+/* ---------- 面板开关与焦点管理 ---------- */
+
+let lastTrigger = null;
+
+function openPanel(panel, trigger) {
+  lastTrigger = trigger ?? document.activeElement;
+  if (!panel.open) panel.showModal();
+  panel.querySelector("[data-close]")?.focus();
+}
+
+function closePanel(panel) {
+  if (panel.open) panel.close();
+}
+
+document.querySelectorAll("dialog.panel").forEach((panel) => {
+  panel.addEventListener("click", (event) => {
+    // 点击 backdrop（dialog 本体区域外）关闭
+    if (event.target === panel) closePanel(panel);
+    const closeButton = event.target.closest("[data-close]");
+    if (closeButton) closePanel(panel);
+  });
+  panel.addEventListener("close", () => {
+    if (panel === els.detailPanel) state.detailId = null;
+    if (lastTrigger && document.contains(lastTrigger)) lastTrigger.focus();
+    lastTrigger = null;
+  });
+});
+
+function openDetail(id, trigger) {
+  state.detailId = id;
+  renderDetail();
+  els.detailBody.scrollTop = 0;
+  openPanel(els.detailPanel, trigger);
+}
+
+/* ---------- 主渲染 ---------- */
+
+function render() {
+  const now = Date.now();
+  const stats = computeStats(state.deals, state.marks, now);
+  renderUpdated();
+  renderDeadlineBar(now, stats);
+  renderTabs(stats);
+  renderFilterControls();
+  renderChips();
+
+  const visible = visibleDeals(now);
+  els.listTitle.textContent = SECTION_TITLES[state.section] ?? "全部福利";
+  els.resultCount.textContent = `找到 ${visible.length} 条`;
+  els.cards.innerHTML = visible.map((deal) => cardHtml(deal, now)).join("");
   els.empty.hidden = visible.length > 0;
-  const sectionLabel = SECTIONS.find((item) => item.key === state.section)?.label ?? "全部";
-  els.resultCount.textContent = `${sectionLabel}分区共 ${visible.length} 条`;
+  if (visible.length === 0) renderEmpty();
+  if (els.detailPanel.open) renderDetail();
+  updateFilterApplyLabel(now);
+}
+
+function updateFilterApplyLabel(now = Date.now()) {
+  els.filterApply.textContent = `查看 ${visibleDeals(now).length} 条`;
+}
+
+function setSection(section) {
+  state.section = section;
+  if (!state.sortManual) {
+    state.sortBy = defaultSortForSection(section);
+  }
+  render();
+}
+
+function clearFilters() {
+  state.query = "";
+  state.category = "all";
+  state.grade = "all";
+  els.search.value = "";
 }
 
 function toggleMark(listName, id) {
@@ -468,7 +797,16 @@ function toggleMark(listName, id) {
   else list.push(id);
   saveMarks();
   render();
+  // 详情里切换收藏/已领取后 DOM 重建，把焦点还给同名按钮
+  if (els.detailPanel.open) {
+    const action = listName === "claimed" ? "toggle-claimed" : "toggle-favorite";
+    els.detailBody
+      .querySelector(`[data-action="${action}"]`)
+      ?.focus({ preventScroll: true });
+  }
 }
+
+/* ---------- 数据管理 ---------- */
 
 function setFormVisible(visible) {
   els.formSection.hidden = !visible;
@@ -524,8 +862,8 @@ function handleAddSubmit(event) {
   els.form.reset();
   els.formError.textContent = "";
   setFormVisible(false);
-  state.section = "all";
-  render();
+  closePanel(els.dataPanel);
+  setSection("all");
   setStatus(`已新增「${deal.product}」，只保存在本地浏览器。`);
 }
 
@@ -561,13 +899,14 @@ async function handleImport(event) {
     }
 
     saveDeals();
+    closePanel(els.dataPanel);
     render();
     setStatus(
       `导入完成：新增 ${added} 条，更新 ${updated} 条，` +
         `因领取链接重复跳过 ${skipped} 条，字段无效跳过 ${invalidCount} 条。`,
     );
   } catch (error) {
-    setStatus(`导入失败：${error instanceof Error ? error.message : "文件无法解析"}`);
+    setStatus(`导入失败：${error instanceof Error ? error.message : "文件无法解析"}，原有数据未改动。`);
   }
 }
 
@@ -601,59 +940,113 @@ async function handleReset() {
   storageRemove(STORAGE_KEYS.marks);
   state.marks = { claimed: [], favorites: [] };
   state.deals = await loadDeals();
-  state.section = "all";
-  render();
+  closePanel(els.dataPanel);
+  setSection("all");
   setStatus("已恢复示例数据。");
+}
+
+/* ---------- 事件绑定 ---------- */
+
+function handleAction(action, id, trigger) {
+  if (action === "toggle-claimed") toggleMark("claimed", id);
+  else if (action === "toggle-favorite") toggleMark("favorites", id);
+  else if (action === "open-detail") openDetail(id, trigger);
+  else if (action === "view-expiring") setSection("expiring");
+  else if (action === "view-all") {
+    clearFilters();
+    setSection("all");
+  } else if (action === "clear-filters") {
+    clearFilters();
+    render();
+  } else if (action === "clear-query") {
+    state.query = "";
+    els.search.value = "";
+    render();
+  } else if (action === "clear-category") {
+    state.category = "all";
+    render();
+  } else if (action === "clear-grade") {
+    state.grade = "all";
+    render();
+  }
 }
 
 function bindEvents() {
   els.tabs.addEventListener("click", (event) => {
     const button = event.target.closest("[data-section]");
-    if (!button) return;
-    state.section = button.dataset.section;
-    state.expanded.clear();
-    render();
+    if (button) setSection(button.dataset.section);
+  });
+
+  els.mineTabs.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-mine]");
+    if (button) setSection(button.dataset.mine);
   });
 
   els.search.addEventListener("input", (event) => {
     state.query = event.target.value;
-    state.expanded.clear();
     render();
   });
   els.gradeFilter.addEventListener("change", (event) => {
     state.grade = event.target.value;
-    state.expanded.clear();
     render();
   });
   els.categoryFilter.addEventListener("change", (event) => {
     state.category = event.target.value;
-    state.expanded.clear();
     render();
   });
   els.sortBy.addEventListener("change", (event) => {
     state.sortBy = event.target.value;
-    state.expanded.clear();
+    state.sortManual = true;
     render();
   });
 
-  els.cards.addEventListener("click", (event) => {
+  // 卡片、通栏、chips、空状态、详情里的动作统一走 data-action
+  document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-action]");
     if (!button) return;
-    const { action, id } = button.dataset;
-    if (action === "toggle-details") {
-      // 只切换当前卡片 DOM，不重渲染，避免入场动画重播/错位
-      const card = button.closest(".card");
-      const expanded = !state.expanded.has(id);
-      if (expanded) state.expanded.add(id);
-      else state.expanded.delete(id);
-      card?.classList.toggle("expanded", expanded);
-      button.setAttribute("aria-expanded", String(expanded));
-      const label = button.querySelector(".details-toggle-label");
-      if (label) label.textContent = expanded ? "收起" : "展开详情";
-    }
-    if (action === "toggle-claimed") toggleMark("claimed", id);
-    if (action === "toggle-favorite") toggleMark("favorites", id);
+    handleAction(button.dataset.action, button.dataset.id, button);
   });
+
+  document.querySelector("#open-guide").addEventListener("click", (event) => {
+    openPanel(els.guidePanel, event.currentTarget);
+  });
+  document.querySelector("#open-guide-footer").addEventListener("click", (event) => {
+    openPanel(els.guidePanel, event.currentTarget);
+  });
+  document.querySelector("#open-mine").addEventListener("click", () => {
+    setSection("favorite");
+    document.querySelector(".browse-tools")?.scrollIntoView({ block: "start" });
+  });
+  document.querySelector("#open-data").addEventListener("click", (event) => {
+    openPanel(els.dataPanel, event.currentTarget);
+  });
+  const goArchive = () => {
+    closePanel(els.dataPanel);
+    setSection("archived");
+    document.querySelector(".browse-tools")?.scrollIntoView({ block: "start" });
+  };
+  document.querySelector("#open-archive").addEventListener("click", goArchive);
+  document.querySelector("#open-archive-data").addEventListener("click", goArchive);
+
+  document.querySelector("#open-filter").addEventListener("click", (event) => {
+    renderFilterControls();
+    updateFilterApplyLabel();
+    openPanel(els.filterPanel, event.currentTarget);
+  });
+  els.sheetCategory.addEventListener("change", (event) => {
+    state.category = event.target.value;
+    render();
+  });
+  els.sheetGrade.addEventListener("change", (event) => {
+    state.grade = event.target.value;
+    render();
+  });
+  document.querySelector("#filter-reset").addEventListener("click", () => {
+    state.category = "all";
+    state.grade = "all";
+    render();
+  });
+  els.filterApply.addEventListener("click", () => closePanel(els.filterPanel));
 
   els.toggleForm.addEventListener("click", () => {
     setFormVisible(els.formSection.hidden);
