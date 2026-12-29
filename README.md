@@ -111,6 +111,11 @@ DATA_FORMAT.md      数据字段与枚举说明
 欢迎提交福利线索、纠错与代码改进，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 提交福利时请附官方链接与核实时间，不要提交兑换码或个人信息。
 
+## 支持
+
+如果这个项目对你有帮助，欢迎在[爱发电](https://afdian.com/a/kiocaspollux)请作者喝杯咖啡。
+打赏纯属自愿，不解锁任何内容，也不影响福利分级与排序。
+
 ## 许可证
 
 [MIT](LICENSE) © 2026 kiopolo
