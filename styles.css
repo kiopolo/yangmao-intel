@@ -993,3 +993,236 @@ main.wrap { padding-top: 40px; padding-bottom: 80px; }
   .card:hover, .card:hover h3, .actions button:hover,
   .button-like:hover, .card-links a:first-child:hover { transform: none; }
 }
+
+/* ============ v4 精修：按钮材质 + 卡片折叠 ============ */
+/* 次按钮：象牙玻璃质感——顶部高光、底部微暗、内描边、暖色柔影 */
+.actions button,
+.button-like,
+.form-actions button,
+.card-actions button,
+.details-toggle {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f1 52%, #f1eadd 100%);
+  border: 1px solid rgba(176, 141, 76, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(133, 101, 44, 0.14),
+    0 1px 2px rgba(28, 25, 23, 0.05),
+    0 10px 22px -14px rgba(96, 74, 38, 0.45);
+}
+.actions button:hover,
+.button-like:hover,
+.form-actions button:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 2px 4px rgba(28, 25, 23, 0.08),
+    0 18px 34px -16px rgba(150, 116, 47, 0.65);
+}
+/* 按下沉降：像真按钮 */
+.actions button:active,
+.button-like:active,
+.form-actions button:active,
+.card-actions button:active,
+.details-toggle:active,
+.card-links a:first-child:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 7px rgba(28, 25, 23, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 2px rgba(28, 25, 23, 0.08);
+  transition-duration: 0.08s;
+}
+/* 焦点：金边光晕 */
+.actions button:focus-visible,
+.button-like:focus-visible,
+.form-actions button:focus-visible,
+.card-actions button:focus-visible,
+.details-toggle:focus-visible,
+.card-links a:focus-visible,
+.tab:focus-visible {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 3px var(--gold-soft),
+    0 0 0 1px var(--gold),
+    0 10px 22px -14px rgba(96, 74, 38, 0.5);
+}
+
+/* 主按钮：炭黑渐变 + 金色细边 + 顶部高光 */
+#toggle-form,
+.form-actions button[type="submit"],
+.card-links a:first-child {
+  background: linear-gradient(180deg, #3a332b 0%, #211c16 52%, #12100d 100%);
+  border: 1px solid rgba(212, 175, 106, 0.5);
+  color: var(--ivory);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 1px 2px rgba(20, 18, 16, 0.25),
+    0 16px 30px -16px rgba(20, 18, 16, 0.75);
+}
+#toggle-form:hover,
+.form-actions button[type="submit"]:hover,
+.card-links a:first-child:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 2px 5px rgba(20, 18, 16, 0.2),
+    0 22px 40px -18px rgba(150, 116, 47, 0.8);
+}
+.card-links a:first-child { min-height: 44px; }
+
+/* tabs：指示 pill 加内高光与金色 rim，tab 本身有按压反馈 */
+.tab-indicator {
+  background: linear-gradient(180deg, #3a332b 0%, #211c16 55%, #12100d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(212, 175, 106, 0.35),
+    0 12px 24px -12px rgba(20, 18, 16, 0.65);
+}
+.tab { transition: color 0.25s, background 0.25s, transform 0.12s var(--ease); }
+.tab:hover { background: rgba(176, 141, 76, 0.1); }
+.tab[aria-pressed="true"]:hover { background: transparent; }
+.tab:active { transform: scale(0.97); }
+
+/* 已领取/收藏：选中态金色材质 */
+.card-actions button { color: var(--body); }
+.card-actions button:hover {
+  color: var(--gold-deep);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(133, 101, 44, 0.16),
+    0 14px 26px -16px rgba(150, 116, 47, 0.65);
+}
+.card-actions button[aria-pressed="true"] {
+  background: linear-gradient(180deg, #f7ecd2 0%, #efdfba 55%, #e6d2a2 100%);
+  border-color: rgba(176, 141, 76, 0.65);
+  color: #5f4718;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 -1px 0 rgba(133, 101, 44, 0.25),
+    0 10px 22px -14px rgba(150, 116, 47, 0.7);
+}
+
+/* 展开详情按钮 */
+.details-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 16px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.83rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-deep);
+  cursor: pointer;
+  transition: color 0.25s, border-color 0.25s, transform 0.25s var(--ease), box-shadow 0.25s;
+}
+.details-toggle:hover {
+  color: #5f4718;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(133, 101, 44, 0.16),
+    0 14px 26px -16px rgba(150, 116, 47, 0.65);
+}
+.details-chevron {
+  width: 7px; height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-1px);
+  transition: transform 0.32s var(--ease);
+}
+.details-toggle[aria-expanded="true"] .details-chevron {
+  transform: rotate(225deg) translateY(-1px);
+}
+
+/* 折叠区：高度 + 透明度平滑展开，折叠时 visibility 隐藏（不进无障碍树） */
+.card-details {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.34s var(--ease),
+    opacity 0.28s ease,
+    visibility 0s linear 0.34s;
+}
+.card-details-inner { overflow: hidden; min-height: 0; }
+.card-details-inner .pitfalls { margin-bottom: 4px; }
+.card.expanded .card-details {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.34s var(--ease),
+    opacity 0.3s ease 0.04s,
+    visibility 0s;
+}
+
+/* 深色模式按钮材质 */
+@media (prefers-color-scheme: dark) {
+  .actions button,
+  .button-like,
+  .form-actions button,
+  .card-actions button,
+  .details-toggle {
+    background: linear-gradient(180deg, #332c24 0%, #26211b 55%, #1b1712 100%);
+    border-color: rgba(212, 175, 106, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+      0 1px 2px rgba(0, 0, 0, 0.4),
+      0 12px 24px -14px rgba(0, 0, 0, 0.8);
+  }
+  .details-toggle { color: var(--gold-bright); }
+  .details-toggle:hover { color: #e8cf96; }
+  .card-actions button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #e8cf96 0%, #c9a45c 55%, #a37f3a 100%);
+    color: #241c0e;
+  }
+  #toggle-form,
+  .form-actions button[type="submit"],
+  .card-links a:first-child {
+    background: linear-gradient(180deg, #ecd49e 0%, #c9a45c 55%, #9c7836 100%);
+    border-color: rgba(236, 212, 158, 0.65);
+    color: #241c0e;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -1px 0 rgba(90, 66, 20, 0.55),
+      0 1px 2px rgba(0, 0, 0, 0.4),
+      0 16px 32px -16px rgba(201, 164, 92, 0.55);
+  }
+  .tab-indicator {
+    background: linear-gradient(180deg, #ecd49e 0%, #c9a45c 55%, #9c7836 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -1px 0 rgba(90, 66, 20, 0.55),
+      0 12px 24px -12px rgba(201, 164, 92, 0.55);
+  }
+}
+
+/* v4 减少动态：展开无动画、按钮不位移 */
+@media (prefers-reduced-motion: reduce) {
+  .card-details, .card.expanded .card-details, .details-chevron,
+  .details-toggle, .tab { transition: none; }
+  .details-toggle:hover, .card-actions button:hover,
+  .actions button:active, .button-like:active,
+  .form-actions button:active, .card-actions button:active,
+  .details-toggle:active, .card-links a:first-child:active,
+  .tab:active { transform: none; }
+}
+
+/* 金色扫过填充时用深字，保证对比度（白字压金底不够） */
+.actions button:hover,
+.button-like:hover,
+.form-actions button:hover,
+.actions button.ghost:hover,
+.form-actions button.ghost:hover { color: #241c0e; }

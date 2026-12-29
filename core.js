@@ -263,24 +263,25 @@ function compareVerifiedDesc(a, b) {
 
 /**
  * 排序，返回新数组。
+ * grade（默认）：S → C，同级截止越近越靠前（无截止最后），再同按最近核实；
  * deadline：截止越早越靠前，无截止最后；
- * grade：S → C，同级按截止时间；
  * verifiedAt：最近核实的靠前。
  */
-export function sortDeals(deals, sortBy = "deadline") {
+export function sortDeals(deals, sortBy = "grade") {
   const sorted = [...(deals ?? [])];
   const comparators = {
     deadline: (a, b) => compareDeadline(a, b) || compareGrade(a, b),
-    grade: (a, b) => compareGrade(a, b) || compareDeadline(a, b),
+    grade: (a, b) =>
+      compareGrade(a, b) || compareDeadline(a, b) || compareVerifiedDesc(a, b),
     verifiedAt: (a, b) => compareVerifiedDesc(a, b) || compareGrade(a, b),
   };
-  sorted.sort(comparators[sortBy] ?? comparators.deadline);
+  sorted.sort(comparators[sortBy] ?? comparators.grade);
   return sorted;
 }
 
 /** 筛选 + 排序一步完成。 */
 export function queryDeals(deals, options = {}) {
-  return sortDeals(filterDeals(deals, options), options.sortBy ?? "deadline");
+  return sortDeals(filterDeals(deals, options), options.sortBy ?? "grade");
 }
 
 function claimKey(deal) {

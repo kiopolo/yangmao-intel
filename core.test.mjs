@@ -159,6 +159,38 @@ test("排序：截止升序无截止最后，等级 S 在前，核实新在前",
     ["new-check", "old-check"],
   );
 
+  // 同级：截止近在前、无截止最后；截止相同按最近核实
+  const sameGrade = [
+    makeDeal({ id: "a-none", grade: "A", deadline: null }),
+    makeDeal({ id: "a-late", grade: "A", deadline: "2027-06-01T00:00:00+08:00" }),
+    makeDeal({
+      id: "a-early-old",
+      grade: "A",
+      deadline: "2027-02-01T00:00:00+08:00",
+      verifiedAt: "2026-12-20T09:00:00+08:00",
+    }),
+    makeDeal({
+      id: "a-early-new",
+      grade: "A",
+      deadline: "2027-02-01T00:00:00+08:00",
+      verifiedAt: "2026-12-29T09:00:00+08:00",
+    }),
+    makeDeal({ id: "s-none", grade: "S", deadline: null }),
+  ];
+  assert.deepEqual(
+    sortDeals(sameGrade, "grade").map((deal) => deal.id),
+    ["s-none", "a-early-new", "a-early-old", "a-late", "a-none"],
+  );
+  // 默认排序即等级高→低（不传 sortBy / queryDeals 不传 sortBy）
+  assert.deepEqual(
+    sortDeals(deals).map((deal) => deal.id),
+    ["late", "early", "no-deadline"],
+  );
+  assert.deepEqual(
+    queryDeals(deals, { now: NOW }).map((deal) => deal.id),
+    ["late", "early", "no-deadline"],
+  );
+
   // queryDeals = 筛选 + 排序，且不改原数组顺序
   const before = deals.map((deal) => deal.id);
   queryDeals(deals, { sortBy: "grade", now: NOW });

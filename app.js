@@ -185,7 +185,8 @@ const state = {
   query: "",
   grade: "all",
   category: "all",
-  sortBy: "deadline",
+  sortBy: "grade",
+  expanded: new Set(), // 展开详情的卡片 id，仅内存，刷新回折叠
 };
 
 const els = {
@@ -386,7 +387,7 @@ function pitfallList(deal) {
   return `<ul class="pitfalls" aria-label="避坑标注">${items}</ul>`;
 }
 
-function cardHtml(deal, now) {
+function cardHtml(deal, now, index) {
   const archived = isArchived(deal, now);
   const expiring = !archived && isExpiringSoon(deal, now);
   const claimed = state.marks.claimed.includes(deal.id);
@@ -399,14 +400,27 @@ function cardHtml(deal, now) {
     archived ? `<span class="archived-badge">已归档</span>` : "",
   ].join("");
 
+  const expanded = state.expanded.has(deal.id);
+  const detailsId = `card-details-${index}`;
+
   return `
-    <article class="card${archived ? " archived" : ""}">
+    <article class="card${archived ? " archived" : ""}${expanded ? " expanded" : ""}">
       <div class="card-head">${badges}</div>
       <h3>${escapeHtml(deal.product)}</h3>
       <p class="benefit">${escapeHtml(deal.benefit)}</p>
-      <p class="conditions">条件：${escapeHtml(deal.conditions)}</p>
-      <p class="risk">风险：${escapeHtml(deal.riskNote)}</p>
-      ${pitfallList(deal)}
+      <button type="button" class="details-toggle" data-action="toggle-details"
+        data-id="${escapeHtml(deal.id)}" aria-expanded="${expanded}"
+        aria-controls="${detailsId}">
+        <span class="details-toggle-label">${expanded ? "收起" : "展开详情"}</span>
+        <span class="details-chevron" aria-hidden="true"></span>
+      </button>
+      <div class="card-details" id="${detailsId}">
+        <div class="card-details-inner">
+          <p class="conditions">条件：${escapeHtml(deal.conditions)}</p>
+          <p class="risk">风险：${escapeHtml(deal.riskNote)}</p>
+          ${pitfallList(deal)}
+        </div>
+      </div>
       <p class="card-meta">
         截止：${deal.deadline ? escapeHtml(formatDate(deal.deadline)) : "未公布"}
         （${escapeHtml(formatCountdown(deal.deadline, now))}）<br>
@@ -441,7 +455,7 @@ function render() {
     now,
   });
 
-  els.cards.innerHTML = visible.map((deal) => cardHtml(deal, now)).join("");
+  els.cards.innerHTML = visible.map((deal, index) => cardHtml(deal, now, index)).join("");
   els.empty.hidden = visible.length > 0;
   const sectionLabel = SECTIONS.find((item) => item.key === state.section)?.label ?? "全部";
   els.resultCount.textContent = `${sectionLabel}分区共 ${visible.length} 条`;
@@ -597,23 +611,28 @@ function bindEvents() {
     const button = event.target.closest("[data-section]");
     if (!button) return;
     state.section = button.dataset.section;
+    state.expanded.clear();
     render();
   });
 
   els.search.addEventListener("input", (event) => {
     state.query = event.target.value;
+    state.expanded.clear();
     render();
   });
   els.gradeFilter.addEventListener("change", (event) => {
     state.grade = event.target.value;
+    state.expanded.clear();
     render();
   });
   els.categoryFilter.addEventListener("change", (event) => {
     state.category = event.target.value;
+    state.expanded.clear();
     render();
   });
   els.sortBy.addEventListener("change", (event) => {
     state.sortBy = event.target.value;
+    state.expanded.clear();
     render();
   });
 
@@ -621,6 +640,17 @@ function bindEvents() {
     const button = event.target.closest("[data-action]");
     if (!button) return;
     const { action, id } = button.dataset;
+    if (action === "toggle-details") {
+      // 只切换当前卡片 DOM，不重渲染，避免入场动画重播/错位
+      const card = button.closest(".card");
+      const expanded = !state.expanded.has(id);
+      if (expanded) state.expanded.add(id);
+      else state.expanded.delete(id);
+      card?.classList.toggle("expanded", expanded);
+      button.setAttribute("aria-expanded", String(expanded));
+      const label = button.querySelector(".details-toggle-label");
+      if (label) label.textContent = expanded ? "收起" : "展开详情";
+    }
     if (action === "toggle-claimed") toggleMark("claimed", id);
     if (action === "toggle-favorite") toggleMark("favorites", id);
   });
