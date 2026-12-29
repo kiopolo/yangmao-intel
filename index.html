@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- 开屏：活字落版 + 朱红印章，约 1.4 秒自动揭开；点击/按键跳过。
+  <!-- 开屏：深炭底五字淡入上浮 + 金环印章，约 1.3 秒自动揭开；点击/按键跳过。
        纯 CSS 动画兜底移除，motion.js 再加一层保险，绝不挡死页面。 -->
   <div class="splash" id="splash" aria-hidden="true">
     <div class="splash-inner">
@@ -21,13 +21,13 @@
   <header class="site-header">
     <div class="wrap">
       <div class="masthead-kicker">
-        <span class="edition">免费福利情报简报</span>
+        <span class="edition">免费福利 · 精选情报</span>
         <span>每日三轮 · 核官方页 · S/A/B/C 分级</span>
         <span>不代领 · 不绑卡 · 不填个人信息</span>
       </div>
       <div class="masthead">
         <span class="masthead-watermark" aria-hidden="true">羊</span>
-        <h1>羊毛情报局</h1>
+        <h1><span class="gold-char">羊</span>毛情报局</h1>
         <p class="masthead-en">Yangmao Intel</p>
         <span class="seal-rotor" aria-hidden="true"><span class="seal-rotor-char">羊</span></span>
       </div>
@@ -36,15 +36,15 @@
       </p>
       <dl class="stats" id="stats" aria-label="福利统计"></dl>
     </div>
-  </header>
 
-  <!-- 快讯跑马灯：标题由 motion.js 从卡片数据生成（textContent 写入），hover 暂停 -->
-  <div class="ticker" aria-label="热门与临期快讯">
-    <span class="ticker-label">快讯</span>
-    <div class="ticker-viewport">
-      <div class="ticker-track" id="ticker-track"></div>
+    <!-- 快讯跑马灯：Hero 底部金字细条，标题由 motion.js 从卡片数据生成，hover 暂停 -->
+    <div class="ticker" aria-label="热门与临期快讯">
+      <span class="ticker-label">快讯</span>
+      <div class="ticker-viewport">
+        <div class="ticker-track" id="ticker-track"></div>
+      </div>
     </div>
-  </div>
+  </header>
 
   <main class="wrap">
     <nav class="tabs" id="tabs" aria-label="分区"></nav>

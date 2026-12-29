@@ -1,7 +1,7 @@
-/* motion.js — 羊毛情报局 v2 动效层。
+/* motion.js — 羊毛情报局动效层（v3 羊绒高级感换肤，动效逻辑不变）。
    原生 JS、零外部库、零外部请求。只做表现层增强：
    开屏跳过、统计 count-up、快讯 ticker、卡片入场 stagger、
-   tabs 滑动下划线、报头视差。功能逻辑全在 app.js，本文件不碰数据。
+   tabs 滑动 pill、Hero 视差。功能逻辑全在 app.js，本文件不碰数据。
    prefers-reduced-motion 时：开屏直接移除、ticker 静止、入场即终态、视差关。 */
 (function () {
   "use strict";
@@ -27,7 +27,7 @@
       };
       splash.addEventListener("click", skip);
       window.addEventListener("keydown", skip, { once: true });
-      /* 动画总长约 1.4s；2s 兜底，任何情况下不挡死页面 */
+      /* 动画总长约 1.3s；2s 兜底，任何情况下不挡死页面 */
       window.setTimeout(removeSplash, 2000);
     }
   }
@@ -222,7 +222,7 @@
     new MutationObserver(animate).observe(statsEl, { childList: true });
   }
 
-  /* ---------- tabs 滑动下划线 ---------- */
+  /* ---------- tabs 滑动 pill 指示条 ---------- */
   function initTabIndicator() {
     var tabsEl = document.getElementById("tabs");
     if (!tabsEl) return;
