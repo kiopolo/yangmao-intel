@@ -1027,3 +1027,9 @@ dialog.panel[open] { display: flex; flex-direction: column; }
   .card.will-reveal { opacity: 1; transform: none; }
   .card:hover { transform: none; }
 }
+
+.follow { margin: 6px auto 26px; max-width: 520px; padding: 26px 24px; border: 1px solid var(--s-line); border-radius: 12px; background: var(--card); text-align: center; }
+.follow-qrs { display: flex; justify-content: center; gap: 36px; flex-wrap: wrap; }
+.follow-qrs figure { margin: 0; }
+.follow-qrs img { display: block; border-radius: 8px; }
+.follow-qrs figcaption { margin-top: 8px; font-size: 13.5px; font-weight: 600; color: var(--gold-deep); }
