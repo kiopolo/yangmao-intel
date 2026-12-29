@@ -1,0 +1,17 @@
+{
+  "author": "kiopolo",
+  "description": "羊毛情报局：免费福利分级情报板，避坑标注、临期提醒、过期归档。纯静态、零依赖、无追踪。",
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "name": "yangmao-intel",
+  "private": true,
+  "scripts": {
+    "check": "node --check core.js && node --check app.js",
+    "start": "python3 -m http.server 8000",
+    "test": "node --test core.test.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

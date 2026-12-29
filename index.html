@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hans-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="羊毛情报局：把免费福利按 S/A/B/C 分级、标注绑卡/实名/自动续费等避坑项，临期提醒、过期归档。纯静态、无追踪、数据只存本地浏览器。">
+  <title>羊毛情报局 · Yangmao Intel</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>羊毛情报局</h1>
+      <p class="tagline">
+        免费福利先核官方页、再按 S/A/B/C 分级，绑卡、实名、自动续费逐项标注。
+        只提供信息与官方链接，不代领、不绑卡、不填个人信息。
+      </p>
+      <dl class="stats" id="stats" aria-label="福利统计"></dl>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs" id="tabs" aria-label="分区"></nav>
+
+    <section class="toolbar" aria-label="搜索与筛选">
+      <div class="field grow">
+        <label for="search">搜索</label>
+        <input id="search" type="search" placeholder="产品 / 福利 / 分类" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="grade-filter">等级</label>
+        <select id="grade-filter">
+          <option value="all">全部等级</option>
+          <option value="S">S 级</option>
+          <option value="A">A 级</option>
+          <option value="B">B 级</option>
+          <option value="C">C 级</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="category-filter">分类</label>
+        <select id="category-filter">
+          <option value="all">全部分类</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sort-by">排序</label>
+        <select id="sort-by">
+          <option value="deadline">截止时间</option>
+          <option value="grade">等级</option>
+          <option value="verifiedAt">最近核实</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="actions" aria-label="数据操作">
+      <button type="button" id="toggle-form" aria-expanded="false" aria-controls="add-form-section">
+        新增福利
+      </button>
+      <label class="button-like" for="import-file">导入 JSON</label>
+      <input id="import-file" type="file" accept="application/json,.json" class="visually-hidden">
+      <button type="button" id="export-button">导出 JSON</button>
+      <button type="button" id="reset-button" class="ghost">恢复示例数据</button>
+    </section>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <section id="add-form-section" class="add-form" hidden aria-labelledby="add-form-title">
+      <h2 id="add-form-title">新增福利（只存本地浏览器）</h2>
+      <form id="add-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-product">产品 *</label>
+            <input id="f-product" name="product" required>
+          </div>
+          <div class="field">
+            <label for="f-benefit">福利 *</label>
+            <input id="f-benefit" name="benefit" required>
+          </div>
+          <div class="field">
+            <label for="f-category">分类 *</label>
+            <input id="f-category" name="category" required placeholder="如：云服务">
+          </div>
+          <div class="field">
+            <label for="f-grade">等级 *</label>
+            <select id="f-grade" name="grade" required>
+              <option value="S">S</option>
+              <option value="A" selected>A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-claim-url">官方领取链接 *</label>
+            <input id="f-claim-url" name="claimUrl" type="url" required placeholder="https://">
+          </div>
+          <div class="field">
+            <label for="f-source-url">来源链接 *</label>
+            <input id="f-source-url" name="sourceUrl" type="url" required placeholder="https://">
+          </div>
+          <div class="field">
+            <label for="f-deadline">截止时间（可空）</label>
+            <input id="f-deadline" name="deadline" type="datetime-local">
+          </div>
+          <div class="field checkbox-field">
+            <label for="f-permanent">
+              <input id="f-permanent" name="permanent" type="checkbox">
+              领取后权益永久
+            </label>
+          </div>
+          <div class="field">
+            <label for="f-card-binding">绑卡</label>
+            <select id="f-card-binding" name="cardBinding">
+              <option value="unknown" selected>未知</option>
+              <option value="yes">需要</option>
+              <option value="no">不需要</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-real-name">实名</label>
+            <select id="f-real-name" name="realName">
+              <option value="unknown" selected>未知</option>
+              <option value="yes">需要</option>
+              <option value="no">不需要</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-auto-renew">自动续费</label>
+            <select id="f-auto-renew" name="autoRenew">
+              <option value="unknown" selected>未知</option>
+              <option value="yes">有</option>
+              <option value="no">无</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-region">地区限制</label>
+            <select id="f-region" name="region">
+              <option value="unknown" selected>未知</option>
+              <option value="yes">有</option>
+              <option value="no">无</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-new-user-only">新用户限定</label>
+            <select id="f-new-user-only" name="newUserOnly">
+              <option value="unknown" selected>未知</option>
+              <option value="yes">是</option>
+              <option value="no">否</option>
+            </select>
+          </div>
+          <div class="field wide">
+            <label for="f-conditions">领取条件 *</label>
+            <textarea id="f-conditions" name="conditions" rows="2" required></textarea>
+          </div>
+          <div class="field wide">
+            <label for="f-risk-note">风险提示 *</label>
+            <textarea id="f-risk-note" name="riskNote" rows="2" required></textarea>
+          </div>
+        </div>
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="form-actions">
+          <button type="submit">保存到本地</button>
+          <button type="button" id="cancel-form" class="ghost">取消</button>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title" class="visually-hidden">福利列表</h2>
+      <p class="result-count" id="result-count"></p>
+      <div class="cards" id="cards"></div>
+      <p class="empty" id="empty" hidden>这个分区暂时没有符合条件的福利。</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        示例数据均为虚构占位，链接指向 example.com；正式使用请替换为官方链接并逐项核对。
+        本页无外部请求、无追踪，已领取 / 收藏 / 新增数据只保存在你的浏览器 localStorage。
+      </p>
+      <p>MIT License · 个人维护的开源项目 · 领取前请以官方页最新规则为准。</p>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
