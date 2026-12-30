@@ -15,7 +15,7 @@
     "region": "yes",
     "newUserOnly": "no",
     "conditions": "登录七牛云并完成实名认证，创建API Key调用；额度每日00:00重置不结转，用尽直接报错、不扣余额不自动转付费",
-    "riskNote": "地区：中国大陆实名账号。只剩约6天，活动结束即停调用、剩余额度不折算；匿名融合模型，底层模型不公开，私人素材慎发",
+    "riskNote": "地区：中国大陆实名账号。只剩约6天，活动结束即停调用、剩余额度不折算；匿名融合模型，底层模型不公开，敏感素材慎发",
     "originalPrice": null,
     "verifiedAt": "2026-12-25T09:19:00.000Z"
   },
@@ -155,7 +155,7 @@
     "region": "yes",
     "newUserOnly": "yes",
     "conditions": "Epic账号领取后邮件兑换，须2027-01-07前兑换；近12个月订过Nitro/试用者不符合；兑换须填支付方式",
-    "riskNote": "排除叙利亚/俄罗斯/土耳其/伊朗/朝鲜等，Epic另有区域限制。需绑支付方式且到期自动续费扣款，不推荐",
+    "riskNote": "排除叙利亚/俄罗斯/土耳其/伊朗/朝鲜等，Epic另有区域限制。需绑支付方式且到期自动续费扣款，需绑外币支付方式，门槛高不推荐",
     "originalPrice": "$9.99/月",
     "verifiedAt": "2026-12-25T09:19:00.000Z"
   },
@@ -195,7 +195,7 @@
     "region": "yes",
     "newUserOnly": "no",
     "conditions": "注册账号后在平台创建API Key调用；公测结束日官方未公布，付费档Lite/Pro即将上线",
-    "riskNote": "地区：中国大陆。额度口径各处不一致，官方现行页只写限时放量；公测条款可能调整，私人素材慎发",
+    "riskNote": "地区：中国大陆。额度口径各处不一致，官方现行页只写限时放量；公测条款可能调整，敏感素材慎发",
     "originalPrice": "¥0/月（公测）",
     "verifiedAt": "2026-12-25T12:03:00.000Z"
   },
@@ -275,7 +275,7 @@
     "region": "unknown",
     "newUserOnly": "yes",
     "conditions": "仅新 AWS 客户；注册选 Free plan；额外$100靠完成 EC2/RDS/Lambda/Bedrock/Budgets 等活动任务",
-    "riskNote": "官方称多数新客户无需绑卡，但部分账号会被要求提供支付方式验证（可能有$1预授权冻结3-5天）；时若被要求绑卡就停下，不要硬闯。常设权益无截止，但额度从开户起6个月过期，别提前开户浪费",
+    "riskNote": "官方称多数新客户无需绑卡，但部分账号会被要求提供支付方式验证（可能有$1预授权冻结3-5天）；没有外币支付渠道时时若被要求绑卡就停下，不要硬闯。常设权益无截止，但额度从开户起6个月过期，别提前开户浪费",
     "originalPrice": null,
     "verifiedAt": "2026-12-26T00:00:00.000Z"
   },
@@ -315,7 +315,7 @@
     "region": "unknown",
     "newUserOnly": "yes",
     "conditions": "通过活动链接用微信扫码注册新账号，系统按名额开通；无明确截止，100份领完即止",
-    "riskNote": "需微信扫码注册（本人操作）；绑卡/自动续费官方未说明，到期前留意是否自动扣费；剪藏内容会上传其云端处理，私人素材慎用",
+    "riskNote": "需微信扫码注册（本人操作）；绑卡/自动续费官方未说明，到期前留意是否自动扣费；剪藏内容会上传其云端处理，敏感素材慎用",
     "originalPrice": "¥9.9/月",
     "verifiedAt": "2026-12-26T00:00:00.000Z"
   },
@@ -355,7 +355,7 @@
     "region": "unknown",
     "newUserOnly": "no",
     "conditions": "注册账号后在网页对话或API调用；免费期额度/限速官方定价页未公示数字",
-    "riskNote": "地区/绑卡/实名官方定价页未说明（第三方称免绑卡，未采信为官方口径）；不订阅付费计划则无自动续费。第三方平台，私人素材慎发；1月1日后付费需外币渠道，不为此绑卡",
+    "riskNote": "地区/绑卡/实名官方定价页未说明（第三方称免绑卡，未采信为官方口径）；不订阅付费计划则无自动续费。第三方平台，敏感素材慎发；1月1日后付费需外币渠道，不为此绑卡",
     "originalPrice": null,
     "verifiedAt": "2026-12-26T04:00:00.000Z"
   },
@@ -395,7 +395,7 @@
     "region": "unknown",
     "newUserOnly": "no",
     "conditions": "OpenRouter账号创建API Key，选带:free后缀模型ID或openrouter/free路由；失败请求也计入日上限",
-    "riskNote": "地区/实名官方免费页未说明；免费模型名单轮换、限速紧，只适合轻量试用。第三方聚合平台，私人素材慎发；不要为升限额绑外币卡充值",
+    "riskNote": "地区/实名官方免费页未说明；免费模型名单轮换、限速紧，只适合轻量试用。第三方聚合平台，敏感素材慎发；不要为升限额绑外币卡充值",
     "originalPrice": null,
     "verifiedAt": "2026-12-26T04:00:00.000Z"
   },
@@ -475,7 +475,7 @@
     "region": "unknown",
     "newUserOnly": "no",
     "conditions": "注册账号即得，官方定价页明写免绑卡；用完等下月续发或自行升Flex付费（不建议绑外币卡）",
-    "riskNote": "地区/实名官方定价页未说明。官方页语言表未列中文（Coda v2为英/西/葡/法/德/意/荷/日/阿/印地语），中文旁白可能用不上；音频文本发往其云端，私人素材慎发",
+    "riskNote": "地区/实名官方定价页未说明。官方页语言表未列中文（Coda v2为英/西/葡/法/德/意/荷/日/阿/印地语），中文旁白可能用不上；音频文本发往其云端，敏感素材慎发",
     "originalPrice": "$50/月额度",
     "verifiedAt": "2026-12-27T00:00:00.000Z"
   },
@@ -555,7 +555,7 @@
     "region": "unknown",
     "newUserOnly": "no",
     "conditions": "Pinecone Starter 免费账号自动生效，无需单独领取；仅内置嵌入模型，rerank 额度不变",
-    "riskNote": "绑卡/实名/地区官方变更日志未说明（Starter 为免费档）；截止时区官方未说明，按北京时间 12-31 晚推定，勿压线。向量数据发往其云端，私人素材慎发",
+    "riskNote": "绑卡/实名/地区官方变更日志未说明（Starter 为免费档）；截止时区官方未说明，按北京时间 12-31 晚推定，勿压线。向量数据发往其云端，敏感素材慎发",
     "originalPrice": null,
     "verifiedAt": "2026-12-27T04:00:00.000Z"
   },
@@ -575,7 +575,7 @@
     "region": "yes",
     "newUserOnly": "no",
     "conditions": "手机号或小红书扫码登录Dots API开放平台创建API Key调用；截止日官方未公布",
-    "riskNote": "地区：中国大陆平台。绑卡/实名官方文档未说明；不是永久免费，恢复收费前会告知，别把生产流量只押它，私人素材慎发",
+    "riskNote": "地区：中国大陆平台。绑卡/实名官方文档未说明；不是永久免费，恢复收费前会告知，别把生产流量只押它，敏感素材慎发",
     "originalPrice": "输入$0.14/输出$0.28每百万Token（官方标价）",
     "verifiedAt": "2026-12-27T12:00:00.000Z"
   },
@@ -675,7 +675,7 @@
     "region": "unknown",
     "newUserOnly": "unknown",
     "conditions": "Fish Audio账号取API Key，调用时model头设s3-pro-free且不带latency字段；官方博客写免费至2026年12月31日",
-    "riskNote": "绑卡/实名/自动续费/地区/新用户官方博客均未说明；截止时区官方未说明，按北京时间12月31日晚推定勿压线。无企业级数据保障，文本发往其云端，私人素材慎发；12月31日后切回付费模型前先停用防误扣",
+    "riskNote": "绑卡/实名/自动续费/地区/新用户官方博客均未说明；截止时区官方未说明，按北京时间12月31日晚推定勿压线。无企业级数据保障，文本发往其云端，敏感素材慎发；12月31日后切回付费模型前先停用防误扣",
     "originalPrice": "$15/百万UTF-8字节",
     "verifiedAt": "2026-12-28T04:00:00.000Z"
   },
@@ -695,7 +695,7 @@
     "region": "unknown",
     "newUserOnly": "yes",
     "conditions": "注册新账号/组织得一次性$50推广额度（官方条款：每组织一次、无现金价值、关户作废）；额度用完可暂停付费服务",
-    "riskNote": "绑卡/实名/地区官方首页与条款未明说（第三方称免绑卡，未采信为官方口径），注册时若要求绑外币卡就停下。自动充值需自行开启，不要开启。代码与数据跑在其云端，私人素材与主账号凭据不要放",
+    "riskNote": "绑卡/实名/地区官方首页与条款未明说（第三方称免绑卡，未采信为官方口径），注册时若要求绑外币卡就停下。自动充值需自行开启，不要开启。代码与数据跑在其云端，敏感素材与主账号凭据不要放",
     "originalPrice": "$50额度",
     "verifiedAt": "2026-12-28T04:00:00.000Z"
   },
@@ -755,7 +755,7 @@
     "region": "unknown",
     "newUserOnly": "yes",
     "conditions": "注册账号在控制台创建API Key即得；官方定价页未公布额度有效期与截止日，领后以控制台余额为准",
-    "riskNote": "实名/自动续费/地区官方定价页未说明。专用小模型不是通用聊天，按官方价5000万Token约值$2.5，价值有限故B级；文本发往其云端，私人素材慎发。官方定价页已直开核实",
+    "riskNote": "实名/自动续费/地区官方定价页未说明。专用小模型不是通用聊天，按官方价5000万Token约值$2.5，价值有限故B级；文本发往其云端，敏感素材慎发。官方定价页已直开核实",
     "originalPrice": "$0.05/百万Token（免费额度之后）",
     "verifiedAt": "2026-12-28T12:00:00.000Z"
   },
@@ -775,7 +775,7 @@
     "region": "yes",
     "newUserOnly": "no",
     "conditions": "注册/登录 AMD 中国站开发者账号，首次打开 Token Factory 自动生成 API Key（接口 https://developer.amd.com.cn/radeon/api/v1）。基础档非活动期 RPM 已降至每分钟4次（2026-12-21生效）；打开积分兑换后每天首次调用扣1积分、当天额度翻倍、RPM 30，不调用不扣。完善资料得100开发者积分（实测未提交成功则不到账），活动期结束前补齐即可",
-    "riskNote": "地区：仅 AMD 中国站，全球站账号/Key/额度不通用。官方定位免费试用与开发服务，无SLA、模型可随时增删下线、配额可调整，不适合生产；禁止转售、多账号多拿Key。官方会记录提示词与输出，滚动保留约2天且称不用于训练，不要发机密/私人素材",
+    "riskNote": "地区：仅 AMD 中国站，全球站账号/Key/额度不通用。官方定位免费试用与开发服务，无SLA、模型可随时增删下线、配额可调整，不适合生产；禁止转售、多账号多拿Key。官方会记录提示词与输出，滚动保留约2天且称不用于训练，不要发机密/敏感素材",
     "originalPrice": null,
     "verifiedAt": "2026-12-28T13:05:00.000Z"
   },
@@ -822,7 +822,7 @@
   {
     "id": "deal-51",
     "product": "Gemini API 免费层",
-    "benefit": "部分Gemini模型免费Token额度（限速内），Google AI Studio建Key即用",
+    "benefit": "部分Gemini模型免费Token额度（限速内），Google AI Studio建Key即用；kiopolo已有免费Key，不重复领",
     "category": "免费API/Token",
     "grade": "A",
     "claimUrl": "https://ai.google.dev/gemini-api/docs/pricing",
@@ -835,7 +835,7 @@
     "region": "unknown",
     "newUserOnly": "no",
     "conditions": "已有免费Key在连接器中，只走免费白名单；不要给项目绑结算账户，绑了会转付费层",
-    "riskNote": "地区：海外服务。免费层提示与回复可能被用于改进产品，私人素材不发；免费模型与限速会变动",
+    "riskNote": "地区：海外服务。免费层提示与回复可能被用于改进产品，敏感素材不发；免费模型与限速会变动",
     "originalPrice": null,
     "verifiedAt": "2026-12-28T15:57:59.000Z"
   },
@@ -975,7 +975,7 @@
     "region": "unknown",
     "newUserOnly": "yes",
     "conditions": "个人路径用邮箱或社交账号注册、无需AWS账号；切勿走组织/Enterprise路径（需AWS账号，试用后开始计费且另有$250/月基础设施费）",
-    "riskNote": "绑卡/自动续费/地区限制官方定价页未明说（仅Enterprise试用明示免绑卡开始、到期对AWS账号计费）；个人试用到期后是否自动扣费未核实，注册时若要求绑卡就停。连接邮箱/文件前注意私人素材外发风险",
+    "riskNote": "绑卡/自动续费/地区限制官方定价页未明说（仅Enterprise试用明示免绑卡开始、到期对AWS账号计费）；个人试用到期后是否自动扣费未核实，注册时若要求绑卡就停。连接邮箱/文件前注意敏感素材外发风险",
     "originalPrice": "Plus $20/人/月（年付）或$25月付",
     "verifiedAt": "2026-12-28T16:05:00.000Z"
   },
@@ -1055,7 +1055,7 @@
     "region": "yes",
     "newUserOnly": "no",
     "conditions": "Gitee账号登录MoArk控制台，创建免费体验令牌调用；超100次返回400，需购资源包才能继续（不购不扣费）",
-    "riskNote": "地区：中国大陆（Gitee）。绑卡/实名官方文档未明说（第三方称需手机号验证）；按次数计费、长对话消耗快；聚合平台，私人素材慎发",
+    "riskNote": "地区：中国大陆（Gitee）。绑卡/实名官方文档未明说（第三方称需手机号验证）；按次数计费、长对话消耗快；聚合平台，敏感素材慎发",
     "originalPrice": null,
     "verifiedAt": "2026-12-28T20:00:00.000Z"
   },
@@ -1075,7 +1075,7 @@
     "region": "unknown",
     "newUserOnly": "yes",
     "conditions": "注册E2B账号开通Hobby档即得一次性额度（非每月）；按秒计费从额度扣，额度用完停用或升级",
-    "riskNote": "地区/实名官方未说明。官方明示部分账号会被要求一次性$5卡验证（转入用量额度、不可退）——若被抽中则领不了，别借卡。无自动续费（Hobby免费档）",
+    "riskNote": "地区/实名官方未说明。官方明示部分账号会被要求一次性$5卡验证（转入用量额度、不可退）——没有外币支付渠道时若被抽中则领不了，别借卡。无自动续费（Hobby免费档）",
     "originalPrice": "$100一次性额度",
     "verifiedAt": "2026-12-29T12:01:00.000Z"
   },
@@ -1175,7 +1175,7 @@
     "region": "unknown",
     "newUserOnly": "no",
     "conditions": "个人账号注册后每月自动给$10额度、不结转；额度用完返回402报错、不自动扣费，等下月或自行加卡；免账号MCP可先试",
-    "riskNote": "地区/实名官方定价页未说明。官方定价页直核（2026-12-30）；新服务、免费档可随时调整，私人素材慎发",
+    "riskNote": "地区/实名官方定价页未说明。官方定价页直核（2026-12-30）；新服务、免费档可随时调整，敏感素材慎发",
     "originalPrice": null,
     "verifiedAt": "2026-12-30T04:00:00.000Z"
   },
@@ -1195,7 +1195,7 @@
     "region": "unknown",
     "newUserOnly": "no",
     "conditions": "注册账号即入Starter免费档、完成新手引导得一次性$10奖励；每月额度不结转，官方称无需支付方式",
-    "riskNote": "地区/实名官方定价页未说明。官方定价页直核（2026-12-30）；免费档无零数据保留，私人素材慎发",
+    "riskNote": "地区/实名官方定价页未说明。官方定价页直核（2026-12-30）；免费档无零数据保留，敏感素材慎发",
     "originalPrice": null,
     "verifiedAt": "2026-12-30T04:00:00.000Z"
   },
@@ -1218,5 +1218,45 @@
     "riskNote": "地区：中国大陆。免费月活动页只在微信小程序内、网页官方文档只直核到赠Token规则与规格，绑卡/自动续费官方未说明，领取前在小程序确认不绑自动续费；Token明天到期、注销云电脑清零，免费到期后数据处理以小程序条款为准、重要数据别放",
     "originalPrice": "2500万Token套餐官方价50元/年（云电脑月价官方未在活动页公示）",
     "verifiedAt": "2026-12-30T04:00:00.000Z"
+  },
+  {
+    "id": "deal-73",
+    "product": "Shotstack 视频编辑 API 新客免费额度",
+    "benefit": "【真免费】新账号送10 credits，30天有效，约可渲染10分钟无水印成片（AI生成另按模型扣credits）；sandbox带水印测试不扣credits（余额须≥1）",
+    "category": "免费API/Token",
+    "grade": "B",
+    "claimUrl": "https://shotstack.io/pricing/",
+    "sourceUrl": "https://shotstack.io/pricing/",
+    "deadline": null,
+    "permanent": false,
+    "cardBinding": "no",
+    "realName": "unknown",
+    "autoRenew": "no",
+    "region": "unknown",
+    "newUserOnly": "yes",
+    "conditions": "注册新账号自动得10 credits，官方定价页明示无需信用卡；credits 30天过期，注册时机按要用时再开更划算；额度用完渲染暂停、不自动扣费",
+    "riskNote": "地区/实名官方未说明。付费档为美元计价，需外币支付渠道，不为此绑卡；素材会上传第三方云渲染，敏感素材慎发",
+    "originalPrice": "按量付费$10/50分钟（20¢/分钟）",
+    "verifiedAt": "2026-12-30T12:01:00.000Z"
+  },
+  {
+    "id": "deal-74",
+    "product": "Lenovo Legion《Evoland 2》免费 Steam 入库",
+    "benefit": "【真免费】9,500份先到先得，北京时间2026-12-31 01:00开抢（美东12-30 12:00），领到Gamesplanet凭证兑换Steam key永久入库，无固定结束时间、领完为止",
+    "category": "Steam/Epic免费游戏",
+    "grade": "B",
+    "claimUrl": "https://gaming.lenovo.com/game-key-drops/post/evoland-2---game-key-drop-hygM5g1eose8A6Z",
+    "sourceUrl": "https://gaming.lenovo.com/game-key-drops/post/evoland-2---game-key-drop-hygM5g1eose8A6Z",
+    "deadline": null,
+    "permanent": true,
+    "cardBinding": "no",
+    "realName": "unknown",
+    "autoRenew": "no",
+    "region": "unknown",
+    "newUserOnly": "no",
+    "conditions": "须提前备好Legion Gaming Community账号+邮箱已验证的Twitch账号；开抢时刷新活动页进队列，完成Gleam关注与账号关联后得凭证，再到Gamesplanet用Lenovo ID登录兑换Steam key；每人限1份、不可转让",
+    "riskNote": "地区限制官方活动页未明说（第三方称全球除俄罗斯，未核实）；凭证不是Steam key，别直接填Steam；凌晨1点开抢、量有限可能很快领完",
+    "originalPrice": "$19.99（Steam定价，第三方转述）",
+    "verifiedAt": "2026-12-30T12:01:00.000Z"
   }
 ]
