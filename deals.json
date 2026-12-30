@@ -822,7 +822,7 @@
   {
     "id": "deal-51",
     "product": "Gemini API 免费层",
-    "benefit": "部分Gemini模型免费Token额度（限速内），Google AI Studio建Key即用；kiopolo已有免费Key，不重复领",
+    "benefit": "部分Gemini模型免费Token额度（限速内），Google AI Studio建Key即用",
     "category": "免费API/Token",
     "grade": "A",
     "claimUrl": "https://ai.google.dev/gemini-api/docs/pricing",
