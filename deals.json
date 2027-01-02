@@ -140,6 +140,26 @@
   "verifiedAt": "2026-12-25T09:19:00.000Z"
  },
  {
+  "id": "deal-10",
+  "product": "国家超算互联网 SCNet 新客尝鲜（已延期）",
+  "benefit": "真免费：新注册用户领 1000 万 Token 量包（GLM-5.3-Flash，1024K 上下文），实时到账、30 天有效；官方活动页 2027-01-02 复核已延期至 2027-02-28 23:59（北京时间）。另有新客首单 0.1 元包（付费，非免费，不建议为此充值）",
+  "category": "免费API/Token",
+  "grade": "A",
+  "claimUrl": "https://www.scnet.cn/home/subject/maas/index.html",
+  "sourceUrl": "https://www.scnet.cn/home/subject/maas/index.html",
+  "deadline": "2027-02-28T15:59:00.000Z",
+  "permanent": false,
+  "cardBinding": "unknown",
+  "realName": "unknown",
+  "autoRenew": "no",
+  "region": "yes",
+  "newUserOnly": "yes",
+  "conditions": "活动期内首次注册、每账号限领 1 次，总量有限先到先得；同一自然人多账号不算新人",
+  "riskNote": "地区：中国大陆。官方规则明写赠送 Token 用完后自动扣减现金余额，账户别留余额、用完前停用；绑卡/实名官方活动页未明说。聚合站称的每日登录领 1000 万官方页未公示，不按此收录",
+  "originalPrice": null,
+  "verifiedAt": "2027-01-02T12:05:00.000Z"
+ },
+ {
   "id": "deal-11",
   "product": "商汤 SenseNova Token Plan 公测免费档",
   "benefit": "公测期完全免费开放（¥0/月，限时放量），含SenseNova 6.9 Flash与U1.6 Lite（文生图）；官方页未公示具体额度数字，以登录后控制台为准",
@@ -321,8 +341,8 @@
  },
  {
   "id": "deal-25",
-  "product": "OpenRouter 免费模型层（含Inworld语音free版）",
-  "benefit": "带:free后缀模型$0调用，20次/分钟、50次/天（历史购买满$10额度升至1000次/天，不建议为此充值）；Inworld三款实时语音free版至12月31日",
+  "product": "OpenRouter 免费模型层",
+  "benefit": "带:free后缀模型$0调用，20次/分钟、50次/天（历史购买满$10额度升至1000次/天，不建议为此充值）；2027-01-02第三方追踪为12款免费文本模型（含GLM 5.3、Nemotron 3 Ultra、Gemma 4等），名单轮换",
   "category": "免费API/Token",
   "grade": "B",
   "claimUrl": "https://openrouter.ai/collections/free-models",
@@ -335,9 +355,9 @@
   "region": "unknown",
   "newUserOnly": "no",
   "conditions": "OpenRouter账号创建API Key，选带:free后缀模型ID或openrouter/free路由；失败请求也计入日上限",
-  "riskNote": "地区/实名官方免费页未说明；免费模型名单轮换、限速紧，只适合轻量试用。第三方聚合平台，私人素材慎发；不要为升限额绑外币卡充值",
+  "riskNote": "地区/实名官方免费页未说明；免费模型名单轮换、限速紧，只适合轻量试用。第三方聚合平台，私人素材慎发；不要为升限额绑外币卡充值。原Inworld语音free版已于12月31日到期，已移除",
   "originalPrice": null,
-  "verifiedAt": "2026-12-26T04:00:00.000Z"
+  "verifiedAt": "2027-01-02T12:05:00.000Z"
  },
  {
   "id": "deal-26",
@@ -421,12 +441,12 @@
  },
  {
   "id": "deal-32",
-  "product": "115生活18周年长期空间",
-  "benefit": "【真免费】年限空间每满1年5TB、最高90TB，另付费支持空间最高115TB，合计最高205TB长期空间（系统按账号计算）",
+  "product": "115生活18周年长期空间（含新年祝福18TB）",
+  "benefit": "真免费：年限空间每满1年5TB、最高90TB，另付费支持空间最高115TB，合计最高205TB长期空间（系统按账号计算）；另有新年祝福18TB长期空间，北京时间2027-01-03 23:59截止，优先领这一份",
   "category": "平台会员限免",
   "grade": "B",
   "claimUrl": "https://115.com/storage/endorse",
-  "sourceUrl": "https://news.mydrivers.com/1/1172/1172501.htm",
+  "sourceUrl": "https://linux.do/t/topic/3467972",
   "deadline": "2027-02-20T15:59:59.000Z",
   "permanent": true,
   "cardBinding": "no",
@@ -434,10 +454,10 @@
   "autoRenew": "no",
   "region": "yes",
   "newUserOnly": "no",
-  "conditions": "2026-02-20前注册账号无论是否VIP可领，此后注册须领取时为VIP；本人登录经滑动+绑定手机号短信验证（不支持虚拟号/境外号，一手机号只认首个账号），每账号限领一次，北京时间2027-02-20 23:59:59截止",
-  "riskNote": "地区：中国大陆手机号。官方活动页抓取只返回验证页未能直读规则，靠官方微博引述+多家媒体交叉确认，领取时以登录后页面显示为准；无VIP时上传/下载限速，空间实用性打折；抽奖部分不计入本条",
+  "conditions": "2026-02-20前注册账号无论是否VIP可领周年礼，此后注册须领取时为VIP；本人登录经滑动+绑定手机号短信验证（不支持虚拟号/境外号，一手机号只认首个账号），每账号限领一次；新年祝福18TB在网页端「我为115生活代言→18周年三重礼」领，App看不到入口换电脑网页版",
+  "riskNote": "地区：中国大陆手机号。官方活动页抓取只返回验证页未能直读规则，新年祝福18TB靠LINUX DO多位用户实领帖交叉确认，领取时以登录后页面显示为准；无VIP时上传/下载流量受限，空间适合冷备份；抽奖部分不计入本条",
   "originalPrice": null,
-  "verifiedAt": "2026-12-27T00:00:00.000Z"
+  "verifiedAt": "2027-01-02T12:05:00.000Z"
  },
  {
   "id": "deal-33",
@@ -1498,5 +1518,45 @@
   "riskNote": "地区以 Steam 账号区域为准；游玩需另有本体 Train Sim World 7 和 San Bernardino Line 路线 DLC（付费），没有这两样只能先入库占位",
   "originalPrice": "$5.99",
   "verifiedAt": "2027-01-02T04:00:00.000Z"
+ },
+ {
+  "id": "deal-99",
+  "product": "vLLM System Duo 免费 API（System Two）",
+  "benefit": "真免费：免账号免绑卡一键生成 API Key，OpenAI/Anthropic 兼容调用 vllm-sr/auto（官方文档确认免费、无需账号）；第三方追踪称每 Key 每日上限 100 亿 Token/200 万请求，官方 Keys 页未公示该数字，以实际限速为准",
+  "category": "免费API/Token",
+  "grade": "A",
+  "claimUrl": "https://app.vllm-sr.ai/docs/keys",
+  "sourceUrl": "https://airoads.net/zh-Hans/articles/daily-free-ai-credits-2027-01-02/",
+  "deadline": null,
+  "permanent": false,
+  "cardBinding": "no",
+  "realName": "no",
+  "autoRenew": "no",
+  "region": "unknown",
+  "newUserOnly": "no",
+  "conditions": "年满18岁，在官方 Keys 页一键生成 Key（只显示一次，丢了重新生成）；仅限研究与评估、禁止商用，生成即接受条款",
+  "riskNote": "地区限制官方未说明。请求会被记录，私人素材慎发；模型为开源小模型路由（Qwen4 35B/Muse Glimmer 等），额度口径未经官方页确认、随时可调，不作主力",
+  "originalPrice": null,
+  "verifiedAt": "2027-01-02T12:05:00.000Z"
+ },
+ {
+  "id": "deal-100",
+  "product": "CockroachDB Cloud 新组织 $400 免费额度",
+  "benefit": "限时试用：新组织 $400 免费额度，官方页确认 Basic/Standard 免绑卡；第三方核实为 30 天试用、到期或额度用尽先到为准",
+  "category": "免费服务器/云电脑",
+  "grade": "B",
+  "claimUrl": "https://www.cockroachlabs.com/product/cloud/",
+  "sourceUrl": "https://www.cockroachlabs.com/product/cloud/",
+  "deadline": null,
+  "permanent": false,
+  "cardBinding": "no",
+  "realName": "unknown",
+  "autoRenew": "no",
+  "region": "unknown",
+  "newUserOnly": "yes",
+  "conditions": "注册新 Cloud 组织自动到账，选 Standard 免绑卡；试用后不加付款方式集群暂停、宽限期后删除（第三方口径）",
+  "riskNote": "地区限制官方未说明。只是分布式数据库云额度、非通用服务器，实用性看是否有数据库需求；Mission Critical 需绑卡别选",
+  "originalPrice": null,
+  "verifiedAt": "2027-01-02T12:05:00.000Z"
  }
 ]
